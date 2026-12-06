@@ -598,11 +598,11 @@
         <!-- Stats -->
         <div class="stats-grid">
             <div class="stat-card">
-                <span class="stat-label">مجموع چک‌های در انتظار (پاس نشده)</span>
+                <span class="stat-label">مجموع چک‌های در انتظار (تومان)</span>
                 <span id="pendingTotal" class="stat-value stat-pending-val">0</span>
             </div>
             <div class="stat-card">
-                <span class="stat-label">مجموع کل چک‌ها</span>
+                <span class="stat-label">مجموع کل چک‌ها (تومان)</span>
                 <span id="grandTotal" class="stat-value stat-total-val">0</span>
             </div>
         </div>
@@ -620,7 +620,7 @@
                                style="text-align: left;" maxlength="10" inputmode="numeric">
                     </div>
                     <div class="form-group">
-                        <label for="inputAmount">مبلغ (ریال)</label>
+                        <label for="inputAmount">مبلغ (تومان)</label>
                         <input type="text" id="inputAmount" placeholder="0" required dir="ltr"
                                style="text-align: left;" inputmode="numeric">
                     </div>
@@ -671,7 +671,7 @@
                         <thead>
                             <tr>
                                 <th>تاریخ</th>
-                                <th>مبلغ</th>
+                                <th>مبلغ (تومان)</th>
                                 <th>شماره چک</th>
                                 <th>بابت / توضیحات</th>
                                 <th style="text-align:center;">وضعیت</th>
@@ -1343,7 +1343,7 @@
     var EXPORT_COLUMNS = [
         { title: 'ردیف',         width: 7  },
         { title: 'تاریخ سررسید', width: 15 },
-        { title: 'مبلغ (ریال)',  width: 18 },
+        { title: 'مبلغ (تومان)', width: 18 },
         { title: 'شماره چک',     width: 15 },
         { title: 'بابت',         width: 18 },
         { title: 'توضیحات',      width: 34 },
@@ -1516,7 +1516,7 @@
         var title = ws.getCell('A1');
         title.value = 'گزارش چک‌ها';
         title.font = { name: 'Vazir', size: isA5 ? 14 : 17, bold: true, color: { argb: 'FFFFFFFF' } };
-        title.alignment = { horizontal: 'center', vertical: 'middle' };
+        title.alignment = { horizontal: 'center', vertical: 'middle', readingOrder: 'rtl' };
         title.fill = solidFill('FF1E3A8A');
         ws.getRow(1).height = isA5 ? 30 : 40;
 
@@ -1525,9 +1525,9 @@
         var subtitle = ws.getCell('A2');
         subtitle.value = 'تاریخ گزارش: ' + (meta.today || '—') +
             '     •     تعداد: ' + meta.count + ' چک' +
-            '     •     جمع کل: ' + meta.totalText;
+            '     •     جمع کل: ' + meta.totalText + ' تومان';
         subtitle.font = { name: 'Vazir', size: isA5 ? 8.5 : 9.5, color: { argb: 'FF475569' } };
-        subtitle.alignment = { horizontal: 'center', vertical: 'middle' };
+        subtitle.alignment = { horizontal: 'center', vertical: 'middle', readingOrder: 'rtl' };
         subtitle.fill = solidFill('FFF1F5F9');
         ws.getRow(2).height = isA5 ? 20 : 24;
 
@@ -1544,7 +1544,7 @@
             var cell = header.getCell(i + 1);
             cell.value = col.title;
             cell.font = { name: 'Vazir', size: baseSize, bold: true, color: { argb: 'FFFFFFFF' } };
-            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true, readingOrder: 'rtl' };
             cell.fill = solidFill('FF2563EB');
             cell.border = {
                 top: side('thin', 'FF1D4ED8'),
@@ -1581,7 +1581,8 @@
                 cell.alignment = {
                     horizontal: (ci === 0 || ci === 2 || ci === 6) ? 'center' : 'right',
                     vertical: 'top',
-                    wrapText: (ci === 4 || ci === 5)
+                    wrapText: (ci === 4 || ci === 5),
+                    readingOrder: (ci === 4 || ci === 5 || ci === 6) ? 'rtl' : undefined
                 };
                 cell.fill = solidFill(zebra);
                 cell.border = borderSet('FFE2E8F0');
@@ -1604,12 +1605,13 @@
         totalRow.height = isA5 ? 24 : 28;
 
         ws.mergeCells('A' + totalRowIndex + ':B' + totalRowIndex);
-        ws.mergeCells('D' + totalRowIndex + ':G' + totalRowIndex);
+        ws.mergeCells('D' + totalRowIndex + ':E' + totalRowIndex);
+        ws.mergeCells('F' + totalRowIndex + ':G' + totalRowIndex);
 
         var totalLabel = ws.getCell('A' + totalRowIndex);
         totalLabel.value = 'جمع کل';
         totalLabel.font = { name: 'Vazir', size: isA5 ? 9.5 : 11, bold: true, color: { argb: 'FF1E3A8A' } };
-        totalLabel.alignment = { horizontal: 'center', vertical: 'middle' };
+        totalLabel.alignment = { horizontal: 'center', vertical: 'middle', readingOrder: 'rtl' };
 
         var totalCell = ws.getCell('C' + totalRowIndex);
         totalCell.value = meta.total;
@@ -1617,10 +1619,15 @@
         totalCell.font = { name: 'Vazir', size: isA5 ? 10 : 11.5, bold: true, color: { argb: 'FF1E3A8A' } };
         totalCell.alignment = { horizontal: 'center', vertical: 'middle' };
 
-        var totalNote = ws.getCell('D' + totalRowIndex);
-        totalNote.value = meta.pendingCount + ' چک در انتظار، ' + meta.passedCount + ' چک پاس‌شده';
-        totalNote.font = { name: 'Vazir', size: isA5 ? 8.5 : 9.5, color: { argb: 'FF475569' } };
-        totalNote.alignment = { horizontal: 'center', vertical: 'middle' };
+        var pendingCell = ws.getCell('D' + totalRowIndex);
+        pendingCell.value = 'در انتظار: ' + meta.pendingCount;
+        pendingCell.font = { name: 'Vazir', size: isA5 ? 8.5 : 9.5, bold: true, color: { argb: 'FFC2410C' } };
+        pendingCell.alignment = { horizontal: 'center', vertical: 'middle', readingOrder: 'rtl' };
+
+        var passedCell = ws.getCell('F' + totalRowIndex);
+        passedCell.value = 'پاس‌شده: ' + meta.passedCount;
+        passedCell.font = { name: 'Vazir', size: isA5 ? 8.5 : 9.5, bold: true, color: { argb: 'FF15803D' } };
+        passedCell.alignment = { horizontal: 'center', vertical: 'middle', readingOrder: 'rtl' };
 
         for (var tc = 1; tc <= lastCol; tc++) {
             var totalCellX = totalRow.getCell(tc);
@@ -1689,18 +1696,18 @@
             '<Font ss:FontName="Vazir" ss:Size="' + size + '" ss:Color="#334155"/></Style>');
 
         out.push('<Style ss:ID="title">' +
-            '<Alignment ss:Horizontal="Center" ss:Vertical="Center"/>' +
+            '<Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:ReadingOrder="RightToLeft"/>' +
             '<Font ss:FontName="Vazir" ss:Size="' + (isA5 ? 14 : 17) + '" ss:Bold="1" ss:Color="#FFFFFF"/>' +
             '<Interior ss:Color="#1E3A8A" ss:Pattern="Solid"/></Style>');
 
         out.push('<Style ss:ID="sub">' +
-            '<Alignment ss:Horizontal="Center" ss:Vertical="Center"/>' +
+            '<Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:ReadingOrder="RightToLeft"/>' +
             '<Font ss:FontName="Vazir" ss:Size="' + (isA5 ? 8.5 : 9.5) + '" ss:Color="#475569"/>' +
             '<Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/>' +
             '<Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#1E3A8A"/></Borders></Style>');
 
         out.push('<Style ss:ID="head">' +
-            '<Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>' +
+            '<Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1" ss:ReadingOrder="RightToLeft"/>' +
             '<Font ss:FontName="Vazir" ss:Size="' + size + '" ss:Bold="1" ss:Color="#FFFFFF"/>' +
             '<Interior ss:Color="#2563EB" ss:Pattern="Solid"/>' +
             '<Borders>' +
@@ -1727,14 +1734,14 @@
             '<Font ss:FontName="Vazir" ss:Size="' + size + '" ss:Color="#334155"/>' +
             '<NumberFormat ss:Format="#,##0"/>' + grid + '</Style>');
         out.push('<Style ss:ID="amountAlt" ss:Parent="amount"><Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/></Style>');
-        out.push('<Style ss:ID="pending"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/>' +
+        out.push('<Style ss:ID="pending"><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:ReadingOrder="RightToLeft"/>' +
             '<Font ss:FontName="Vazir" ss:Size="' + size + '" ss:Bold="1" ss:Color="#C2410C"/>' + grid + '</Style>');
         out.push('<Style ss:ID="pendingAlt" ss:Parent="pending"><Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/></Style>');
-        out.push('<Style ss:ID="passed"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/>' +
+        out.push('<Style ss:ID="passed"><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:ReadingOrder="RightToLeft"/>' +
             '<Font ss:FontName="Vazir" ss:Size="' + size + '" ss:Bold="1" ss:Color="#15803D"/>' + grid + '</Style>');
         out.push('<Style ss:ID="passedAlt" ss:Parent="passed"><Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/></Style>');
         out.push('<Style ss:ID="total">' +
-            '<Alignment ss:Horizontal="Center" ss:Vertical="Center"/>' +
+            '<Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:ReadingOrder="RightToLeft"/>' +
             '<Font ss:FontName="Vazir" ss:Size="' + (isA5 ? 9.5 : 11) + '" ss:Bold="1" ss:Color="#1E3A8A"/>' +
             '<Interior ss:Color="#E0E7FF" ss:Pattern="Solid"/>' +
             '<Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#2563EB"/></Borders></Style>');
@@ -1757,7 +1764,7 @@
         out.push('<Row ss:Height="' + (isA5 ? 20 : 24) + '">' +
             '<Cell ss:MergeAcross="6" ss:StyleID="sub"><Data ss:Type="String">' +
             xmlEsc('تاریخ گزارش: ' + (meta.today || '—') + '  •  تعداد: ' + meta.count +
-                ' چک  •  جمع کل: ' + meta.totalText) +
+                ' چک  •  جمع کل: ' + meta.totalText + ' تومان') +
             '</Data></Cell></Row>');
 
         out.push('<Row ss:Height="6"><Cell ss:StyleID="foot"><Data ss:Type="String"></Data></Cell></Row>');
@@ -1785,8 +1792,10 @@
         out.push('<Row ss:Height="' + (isA5 ? 24 : 28) + '">');
         out.push('<Cell ss:MergeAcross="1" ss:StyleID="total"><Data ss:Type="String">جمع کل</Data></Cell>');
         out.push('<Cell ss:StyleID="totalNum"><Data ss:Type="Number">' + meta.total + '</Data></Cell>');
-        out.push('<Cell ss:MergeAcross="3" ss:StyleID="total"><Data ss:Type="String">' +
-            xmlEsc(meta.pendingCount + ' چک در انتظار، ' + meta.passedCount + ' چک پاس‌شده') + '</Data></Cell>');
+        out.push('<Cell ss:MergeAcross="1" ss:StyleID="total"><Data ss:Type="String">' +
+            xmlEsc('در انتظار: ' + meta.pendingCount) + '</Data></Cell>');
+        out.push('<Cell ss:MergeAcross="1" ss:StyleID="total"><Data ss:Type="String">' +
+            xmlEsc('پاس‌شده: ' + meta.passedCount) + '</Data></Cell>');
         out.push('</Row>');
 
         out.push('</Table>');
