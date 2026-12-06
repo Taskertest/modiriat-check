@@ -1,5 +1,5 @@
 -- =====================================================================
---  مدیریت چک‌های صیادی رستوران دادا امیر
+--  مدیریت چک
 --  01 — ساختار جدول، ایندکس‌ها، تریگر و ویو خلاصه
 --
 --  این فایل را یک بار در Supabase → SQL Editor اجرا کنید.
@@ -32,7 +32,7 @@ create table if not exists public.checks (
     updated_at       timestamptz  not null default now()
 );
 
-comment on table  public.checks                 is 'چک‌های صیادی رستوران دادا امیر';
+comment on table  public.checks                 is 'مدیریت چک';
 comment on column public.checks.amount          is 'مبلغ به ریال (عدد صحیح، بدون اعشار)';
 comment on column public.checks.due_date_jalali is 'تاریخ سررسید شمسی به شکل YYYY/MM/DD';
 comment on column public.checks.status          is 'pending = در انتظار / passed = پاس شده';
