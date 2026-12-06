@@ -6,18 +6,48 @@
     <meta name="robots" content="noindex, nofollow">
     <title>مدیریت چک</title>
     <style>
+        /* ---------- Font: Vazir ---------- */
+        @font-face {
+            font-family: 'Vazir';
+            src: url('assets/fonts/Vazir-Light.woff2') format('woff2');
+            font-weight: 300;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Vazir';
+            src: url('assets/fonts/Vazir-Regular.woff2') format('woff2');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Vazir';
+            src: url('assets/fonts/Vazir-Medium.woff2') format('woff2');
+            font-weight: 500;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Vazir';
+            src: url('assets/fonts/Vazir-Bold.woff2') format('woff2');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
         /* ---------- Base ---------- */
         * { box-sizing: border-box; }
         [hidden] { display: none !important; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Vazir', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f3f4f6;
             margin: 0;
             padding: 20px;
             color: #333;
         }
         .container { max-width: 1200px; margin: 0 auto; }
-        .mono { font-family: Consolas, monospace; }
+        .mono { font-family: 'Vazir', Consolas, monospace; font-variant-numeric: tabular-nums; }
 
         /* ---------- Header ---------- */
         header {
@@ -316,6 +346,125 @@
         #refreshBtn.spinning svg { animation: spin 0.9s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
+        /* ---------- Export modal ---------- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            z-index: 1100;
+            backdrop-filter: blur(3px);
+        }
+        .modal-card {
+            background: #fff;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 560px;
+            padding: 22px 24px 20px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+            animation: modal-in 0.18s ease-out;
+        }
+        @keyframes modal-in {
+            from { opacity: 0; transform: translateY(10px) scale(0.98); }
+            to   { opacity: 1; transform: none; }
+        }
+        .modal-head { display: flex; align-items: flex-start; gap: 12px; }
+        .modal-ico {
+            flex: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #dcfce7;
+            color: #15803d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-head h3 { margin: 2px 0 3px; font-size: 1.08rem; color: #1f2937; }
+        .modal-head p { margin: 0; color: #6b7280; font-size: 0.85rem; line-height: 1.8; }
+        .modal-close {
+            margin-right: auto;
+            border: none;
+            background: #f1f5f9;
+            color: #64748b;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .modal-close:hover { background: #e2e8f0; color: #334155; }
+
+        .export-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 20px;
+        }
+        .export-option {
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            border-radius: 16px;
+            padding: 18px 14px 16px;
+            cursor: pointer;
+            font-family: inherit;
+            color: #1f2937;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 9px;
+            transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s, background 0.2s;
+        }
+        .export-option:hover,
+        .export-option:focus-visible {
+            border-color: #2563eb;
+            background: #f5f9ff;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(37, 99, 235, 0.14);
+            outline: none;
+        }
+        .export-option strong { font-size: 0.98rem; }
+        .export-option small { color: #6b7280; font-size: 0.76rem; line-height: 1.7; }
+        .paper-preview {
+            width: 46px;
+            height: 62px;
+            background: #fff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 4px;
+            box-shadow: 0 3px 0 #e2e8f0;
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0 7px,
+                #dbe3ee 7px 9px
+            );
+            background-size: 100% 100%;
+            background-position: 0 8px;
+            background-repeat: no-repeat;
+        }
+        .paper-preview.paper-a5 { width: 38px; height: 52px; }
+        .export-option:hover .paper-preview { border-color: #2563eb; }
+        .modal-hint {
+            margin: 18px 0 0;
+            font-size: 0.76rem;
+            line-height: 1.9;
+            color: #64748b;
+            background: #f8fafc;
+            border: 1px dashed #dbe3ee;
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+        .modal-hint a { color: #2563eb; }
+        @media (max-width: 430px) {
+            .export-options { grid-template-columns: 1fr; }
+            .paper-preview { display: none; }
+            .export-option { padding: 13px; }
+        }
+
         /* ---------- Notification ---------- */
         #notification {
             position: fixed;
@@ -540,6 +689,45 @@
     </div>
 </div>
 
+<!-- ================= EXPORT MODAL ================= -->
+<div id="exportModal" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+        <div class="modal-head">
+            <span class="modal-ico" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+            </span>
+            <div>
+                <h3 id="exportTitle">خروجی اکسل</h3>
+                <p>اندازه‌ی کاغذ را انتخاب کن؛ فایل با همان قالب ساخته می‌شود.</p>
+            </div>
+            <button type="button" class="modal-close" id="exportClose" aria-label="بستن">&times;</button>
+        </div>
+
+        <div class="export-options">
+            <button type="button" class="export-option" data-export-format="a4">
+                <span class="paper-preview" aria-hidden="true"></span>
+                <strong>قالب A4</strong>
+                <small>مناسب چاپ معمولی، آرشیو و ارسال به حسابدار</small>
+            </button>
+            <button type="button" class="export-option" data-export-format="a5">
+                <span class="paper-preview paper-a5" aria-hidden="true"></span>
+                <strong>قالب A5</strong>
+                <small>جمع‌وجورتر؛ مناسب دفترچه و چاپ کم‌مصرف</small>
+            </button>
+        </div>
+
+        <p class="modal-hint">
+            فایل با فونت <b>وزیر</b> ساخته می‌شود. اگر این فونت روی رایانه‌ات نصب نیست،
+            <a href="assets/fonts/Vazir-Regular.ttf" download>فونت وزیر را دانلود و نصب کن</a>
+            تا در اکسل هم دقیقاً همین‌طور دیده شود.
+        </p>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
@@ -622,7 +810,19 @@
         $('loginForm').addEventListener('submit', onLogin);
         $('checkForm').addEventListener('submit', onFormSubmit);
         $('cancelBtn').addEventListener('click', resetForm);
-        $('exportBtn').addEventListener('click', exportToExcel);
+        $('exportBtn').addEventListener('click', openExportDialog);
+        $('exportModal').addEventListener('click', function (e) {
+            var target = e.target;
+            if (target === $('exportModal') || target.id === 'exportClose') {
+                closeExportDialog();
+                return;
+            }
+            var option = target.closest ? target.closest('[data-export-format]') : null;
+            if (option) exportToExcel(option.getAttribute('data-export-format'));
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !$('exportModal').hidden) closeExportDialog();
+        });
         $('logoutBtn').addEventListener('click', onLogout);
         $('refreshBtn').addEventListener('click', function () { loadChecks(true); });
         $('importBtn').addEventListener('click', function () { $('importFile').click(); });
@@ -1136,48 +1336,491 @@
     /* =========================================================
        خروجی اکسل
        ========================================================= */
-    function exportToExcel() {
+    var XLSX_CDN = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+    var xlsxLibPromise = null;
+    var exportBusy = false;
+
+    var EXPORT_COLUMNS = [
+        { title: 'ردیف',         width: 7  },
+        { title: 'تاریخ سررسید', width: 15 },
+        { title: 'مبلغ (ریال)',  width: 18 },
+        { title: 'شماره چک',     width: 15 },
+        { title: 'بابت',         width: 18 },
+        { title: 'توضیحات',      width: 34 },
+        { title: 'وضعیت',        width: 12 }
+    ];
+
+    function openExportDialog() {
         if (!checks.length) {
             notify('لیستی برای خروجی وجود ندارد', 'error');
             return;
         }
+        $('exportModal').hidden = false;
+        document.body.style.overflow = 'hidden';
+        var first = document.querySelector('#exportModal [data-export-format]');
+        if (first) first.focus();
+    }
 
-        var rows = checks.map(function (c) {
-            return '<tr>' +
-                '<td>' + esc(c.due_date_jalali) + '</td>' +
-                '<td>' + esc(String(c.amount)) + '</td>' +
-                '<td>' + esc(c.check_number) + '</td>' +
-                '<td>' + esc(c.reason) + '</td>' +
-                '<td>' + esc(c.description) + '</td>' +
-                '<td>' + (c.status === 'passed' ? 'پاس شده' : 'در انتظار') + '</td>' +
-            '</tr>';
-        }).join('');
+    function closeExportDialog() {
+        $('exportModal').hidden = true;
+        document.body.style.overflow = '';
+    }
 
-        var html = '\uFEFF' +
-            '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
-            'xmlns:x="urn:schemas-microsoft-com:office:excel" ' +
-            'xmlns="http://www.w3.org/TR/REC-html40">' +
-            '<head><meta charset="UTF-8">' +
-            '<style>td{mso-number-format:"\\@";text-align:right;}</style></head>' +
-            '<body dir="rtl">' +
-            '<h3>گزارش چک‌ها</h3>' +
-            '<table border="1"><thead><tr style="background-color:#eee;">' +
-            '<th>تاریخ سررسید</th><th>مبلغ (ریال)</th><th>شماره چک</th>' +
-            '<th>بابت</th><th>توضیحات</th><th>وضعیت</th>' +
-            '</tr></thead><tbody>' + rows + '</tbody></table>' +
-            '</body></html>';
+    function loadXlsxLib() {
+        if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+        if (xlsxLibPromise) return xlsxLibPromise;
 
-        var blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+        xlsxLibPromise = new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = XLSX_CDN;
+            s.onload = function () {
+                if (window.ExcelJS) resolve(window.ExcelJS);
+                else reject(new Error('ExcelJS بارگذاری نشد'));
+            };
+            s.onerror = function () { reject(new Error('خطا در بارگذاری کتابخانه‌ی اکسل')); };
+            document.head.appendChild(s);
+        });
+
+        return xlsxLibPromise;
+    }
+
+    function exportRows() {
+        return checks.slice().sort(function (a, b) {
+            var da = String(a.due_date_jalali || '');
+            var db = String(b.due_date_jalali || '');
+            if (da !== db) return da < db ? -1 : 1;
+            return String(a.check_number || '').localeCompare(String(b.check_number || ''));
+        });
+    }
+
+    function exportMeta(rows) {
+        var total = 0;
+        var pending = 0;
+        var pendingCount = 0;
+        var passedCount = 0;
+
+        rows.forEach(function (c) {
+            var amount = Number(c.amount) || 0;
+            total += amount;
+            if (c.status === 'passed') {
+                passedCount++;
+            } else {
+                pending += amount;
+                pendingCount++;
+            }
+        });
+
+        var today = '';
+        try { today = toEnDigits(new Date().toLocaleDateString('fa-IR')); } catch (e) { today = ''; }
+
+        return {
+            count: rows.length,
+            total: total,
+            totalText: formatNumber(total),
+            pending: pending,
+            pendingText: formatNumber(pending),
+            pendingCount: pendingCount,
+            passedCount: passedCount,
+            today: today
+        };
+    }
+
+    function exportToExcel(format) {
+        if (exportBusy) return;
+
+        format = format === 'a5' ? 'A5' : 'A4';
+
+        var rows = exportRows();
+        if (!rows.length) {
+            notify('لیستی برای خروجی وجود ندارد', 'error');
+            return;
+        }
+
+        var meta = exportMeta(rows);
+
+        closeExportDialog();
+        exportBusy = true;
+        notify('در حال ساخت فایل اکسل…', 'info');
+
+        loadXlsxLib()
+            .then(function (ExcelJS) {
+                return buildXlsx(ExcelJS, rows, meta, format);
+            })
+            .then(function (blob) {
+                downloadBlob(blob, exportFileName(meta, format));
+                notify('فایل اکسل ' + format + ' آماده شد');
+            })
+            .catch(function (err) {
+                try { console.error('xlsx export failed:', err); } catch (e) {}
+                exportXml(rows, meta, format);
+                notify('فایل با قالب اکسل ساخته شد', 'info');
+            })
+            .then(function () {
+                exportBusy = false;
+            });
+    }
+
+    function downloadBlob(blob, filename) {
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = 'CheckList_Report.xls';
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         a.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    }
 
-        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-        notify('فایل اکسل صادر شد');
+    function exportFileName(meta, format) {
+        var parts = String(meta.today || '').split('/');
+        var stamp = parts.length === 3
+            ? parts[0] + '-' + ('0' + parts[1]).slice(-2) + '-' + ('0' + parts[2]).slice(-2)
+            : String(meta.today || '').replace(/[^\d-]/g, '');
+        return 'Check-Report-' + (stamp || 'export') + '-' + format + '.xlsx';
+    }
+
+    /* ---------- ساخت فایل xlsx واقعی ---------- */
+    function buildXlsx(ExcelJS, rows, meta, format) {
+        var isA5 = format === 'A5';
+        var lastCol = EXPORT_COLUMNS.length;
+        var baseSize = isA5 ? 9 : 10;
+
+        var wb = new ExcelJS.Workbook();
+        wb.creator = 'مدیریت چک';
+        wb.lastModifiedBy = 'مدیریت چک';
+        wb.created = new Date();
+        wb.modified = new Date();
+
+        var ws = wb.addWorksheet('گزارش چک‌ها', {
+            views: [{ state: 'frozen', ySplit: 4, rightToLeft: true, showGridLines: false }],
+            pageSetup: {
+                paperSize: isA5 ? 11 : 9,
+                orientation: 'portrait',
+                fitToPage: true,
+                fitToWidth: 1,
+                fitToHeight: 0,
+                horizontalCentered: true,
+                margins: isA5
+                    ? { left: 0.35, right: 0.35, top: 0.45, bottom: 0.5, header: 0.2, footer: 0.2 }
+                    : { left: 0.5, right: 0.5, top: 0.65, bottom: 0.6, header: 0.3, footer: 0.3 },
+                printTitlesRow: '4:4'
+            }
+        });
+
+        ws.columns = EXPORT_COLUMNS.map(function (col) {
+            return { width: isA5 ? Math.round(col.width * 0.84) : col.width };
+        });
+
+        /* عنوان */
+        ws.mergeCells('A1:G1');
+        var title = ws.getCell('A1');
+        title.value = 'گزارش چک‌ها';
+        title.font = { name: 'Vazir', size: isA5 ? 14 : 17, bold: true, color: { argb: 'FFFFFFFF' } };
+        title.alignment = { horizontal: 'center', vertical: 'middle' };
+        title.fill = solidFill('FF1E3A8A');
+        ws.getRow(1).height = isA5 ? 30 : 40;
+
+        /* زیرعنوان */
+        ws.mergeCells('A2:G2');
+        var subtitle = ws.getCell('A2');
+        subtitle.value = 'تاریخ گزارش: ' + (meta.today || '—') +
+            '     •     تعداد: ' + meta.count + ' چک' +
+            '     •     جمع کل: ' + meta.totalText;
+        subtitle.font = { name: 'Vazir', size: isA5 ? 8.5 : 9.5, color: { argb: 'FF475569' } };
+        subtitle.alignment = { horizontal: 'center', vertical: 'middle' };
+        subtitle.fill = solidFill('FFF1F5F9');
+        ws.getRow(2).height = isA5 ? 20 : 24;
+
+        for (var sb = 1; sb <= lastCol; sb++) {
+            ws.getRow(2).getCell(sb).border = { bottom: side('medium', 'FF1E3A8A') };
+        }
+
+        ws.getRow(3).height = 6;
+
+        /* سرستون‌ها */
+        var header = ws.getRow(4);
+        header.height = isA5 ? 22 : 27;
+        EXPORT_COLUMNS.forEach(function (col, i) {
+            var cell = header.getCell(i + 1);
+            cell.value = col.title;
+            cell.font = { name: 'Vazir', size: baseSize, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            cell.fill = solidFill('FF2563EB');
+            cell.border = {
+                top: side('thin', 'FF1D4ED8'),
+                left: side('thin', 'FF1D4ED8'),
+                right: side('thin', 'FF1D4ED8'),
+                bottom: side('medium', 'FF1E40AF')
+            };
+        });
+
+        /* ردیف‌های داده */
+        rows.forEach(function (item, index) {
+            var row = ws.getRow(5 + index);
+            var passed = item.status === 'passed';
+            var zebra = index % 2 === 0 ? 'FFFFFFFF' : 'FFF8FAFC';
+
+            var values = [
+                index + 1,
+                String(item.due_date_jalali || '—'),
+                Number(item.amount) || 0,
+                String(item.check_number || '—'),
+                String(item.reason || '—'),
+                String(item.description || '—'),
+                passed ? 'پاس شده' : 'در انتظار'
+            ];
+
+            values.forEach(function (value, ci) {
+                var cell = row.getCell(ci + 1);
+                cell.value = value;
+                cell.font = {
+                    name: 'Vazir',
+                    size: baseSize,
+                    color: { argb: passed ? 'FF166534' : 'FF334155' }
+                };
+                cell.alignment = {
+                    horizontal: (ci === 0 || ci === 2 || ci === 6) ? 'center' : 'right',
+                    vertical: 'top',
+                    wrapText: (ci === 4 || ci === 5)
+                };
+                cell.fill = solidFill(zebra);
+                cell.border = borderSet('FFE2E8F0');
+            });
+
+            row.getCell(3).numFmt = '#,##0';
+
+            var statusCell = row.getCell(7);
+            statusCell.font = {
+                name: 'Vazir',
+                size: baseSize,
+                bold: true,
+                color: { argb: passed ? 'FF15803D' : 'FFC2410C' }
+            };
+        });
+
+        /* ردیف جمع کل */
+        var totalRowIndex = 5 + rows.length;
+        var totalRow = ws.getRow(totalRowIndex);
+        totalRow.height = isA5 ? 24 : 28;
+
+        ws.mergeCells('A' + totalRowIndex + ':B' + totalRowIndex);
+        ws.mergeCells('D' + totalRowIndex + ':G' + totalRowIndex);
+
+        var totalLabel = ws.getCell('A' + totalRowIndex);
+        totalLabel.value = 'جمع کل';
+        totalLabel.font = { name: 'Vazir', size: isA5 ? 9.5 : 11, bold: true, color: { argb: 'FF1E3A8A' } };
+        totalLabel.alignment = { horizontal: 'center', vertical: 'middle' };
+
+        var totalCell = ws.getCell('C' + totalRowIndex);
+        totalCell.value = meta.total;
+        totalCell.numFmt = '#,##0';
+        totalCell.font = { name: 'Vazir', size: isA5 ? 10 : 11.5, bold: true, color: { argb: 'FF1E3A8A' } };
+        totalCell.alignment = { horizontal: 'center', vertical: 'middle' };
+
+        var totalNote = ws.getCell('D' + totalRowIndex);
+        totalNote.value = meta.pendingCount + ' چک در انتظار، ' + meta.passedCount + ' چک پاس‌شده';
+        totalNote.font = { name: 'Vazir', size: isA5 ? 8.5 : 9.5, color: { argb: 'FF475569' } };
+        totalNote.alignment = { horizontal: 'center', vertical: 'middle' };
+
+        for (var tc = 1; tc <= lastCol; tc++) {
+            var totalCellX = totalRow.getCell(tc);
+            totalCellX.fill = solidFill('FFE0E7FF');
+            totalCellX.border = {
+                top: side('medium', 'FF2563EB'),
+                left: side('thin', 'FFCBD5E1'),
+                right: side('thin', 'FFCBD5E1'),
+                bottom: side('thin', 'FFCBD5E1')
+            };
+        }
+
+        /* پانویس */
+        var footRowIndex = totalRowIndex + 2;
+        ws.mergeCells('A' + footRowIndex + ':G' + footRowIndex);
+        var foot = ws.getCell('A' + footRowIndex);
+        foot.value = 'این گزارش به‌صورت خودکار توسط سامانه‌ی «مدیریت چک» ساخته شده است.';
+        foot.font = { name: 'Vazir', size: 8.5, italic: true, color: { argb: 'FF94A3B8' } };
+        foot.alignment = { horizontal: 'center', vertical: 'middle' };
+        ws.getRow(footRowIndex).height = 20;
+
+        /* فیلتر و چاپ */
+        ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: 4, column: lastCol } };
+
+        return wb.xlsx.writeBuffer().then(function (buffer) {
+            return new Blob([buffer], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            });
+        });
+    }
+
+    function solidFill(argb) {
+        return { type: 'pattern', pattern: 'solid', fgColor: { argb: argb } };
+    }
+
+    function side(style, argb) {
+        return { style: style, color: { argb: argb } };
+    }
+
+    function borderSet(argb, style) {
+        var s = style || 'thin';
+        return { top: side(s, argb), left: side(s, argb), bottom: side(s, argb), right: side(s, argb) };
+    }
+
+    /* ---------- پشتیبان: XML Spreadsheet 2003 ---------- */
+    function exportXml(rows, meta, format) {
+        var xml = buildSpreadsheetXml(rows, meta, format);
+        var blob = new Blob(['\ufeff' + xml], { type: 'application/vnd.ms-excel;charset=utf-8' });
+        downloadBlob(blob, exportFileName(meta, format).replace(/\.xlsx$/, '.xls'));
+    }
+
+    function buildSpreadsheetXml(rows, meta, format) {
+        var isA5 = format === 'A5';
+        var scale = isA5 ? 0.85 : 1;
+        var widths = [30, 78, 95, 78, 95, 175, 62].map(function (w) { return Math.round(w * scale); });
+        var size = isA5 ? 9 : 10;
+        var out = [];
+
+        out.push('<?xml version="1.0" encoding="UTF-8"?>');
+        out.push('<?mso-application progid="Excel.Sheet"?>');
+        out.push('<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"');
+        out.push(' xmlns:o="urn:schemas-microsoft-com:office:office"');
+        out.push(' xmlns:x="urn:schemas-microsoft-com:office:excel"');
+        out.push(' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">');
+        out.push('<DocumentProperties xmlns="urn:schemas-microsoft-com:office:office">');
+        out.push('<Title>گزارش چک‌ها</Title>');
+        out.push('</DocumentProperties>');
+
+        out.push('<Styles>');
+        out.push('<Style ss:ID="Default" ss:Name="Normal">' +
+            '<Alignment ss:Horizontal="Right" ss:Vertical="Center" ss:ReadingOrder="RightToLeft"/>' +
+            '<Font ss:FontName="Vazir" ss:Size="' + size + '" ss:Color="#334155"/></Style>');
+
+        out.push('<Style ss:ID="title">' +
+            '<Alignment ss:Horizontal="Center" ss:Vertical="Center"/>' +
+            '<Font ss:FontName="Vazir" ss:Size="' + (isA5 ? 14 : 17) + '" ss:Bold="1" ss:Color="#FFFFFF"/>' +
+            '<Interior ss:Color="#1E3A8A" ss:Pattern="Solid"/></Style>');
+
+        out.push('<Style ss:ID="sub">' +
+            '<Alignment ss:Horizontal="Center" ss:Vertical="Center"/>' +
+            '<Font ss:FontName="Vazir" ss:Size="' + (isA5 ? 8.5 : 9.5) + '" ss:Color="#475569"/>' +
+            '<Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/>' +
+            '<Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#1E3A8A"/></Borders></Style>');
+
+        out.push('<Style ss:ID="head">' +
+            '<Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>' +
+            '<Font ss:FontName="Vazir" ss:Size="' + size + '" ss:Bold="1" ss:Color="#FFFFFF"/>' +
+            '<Interior ss:Color="#2563EB" ss:Pattern="Solid"/>' +
+            '<Borders>' +
+            '<Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#1D4ED8"/>' +
+            '<Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#1E40AF"/>' +
+            '<Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#1D4ED8"/>' +
+            '<Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#1D4ED8"/>' +
+            '</Borders></Style>');
+
+        var grid = '<Borders>' +
+            '<Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>' +
+            '<Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>' +
+            '<Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>' +
+            '<Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>' +
+            '</Borders>';
+
+        out.push('<Style ss:ID="cell"><Alignment ss:Horizontal="Right" ss:Vertical="Center" ss:WrapText="1" ss:ReadingOrder="RightToLeft"/>' +
+            '<Font ss:FontName="Vazir" ss:Size="' + size + '" ss:Color="#334155"/>' + grid + '</Style>');
+        out.push('<Style ss:ID="cellAlt" ss:Parent="cell"><Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/></Style>');
+        out.push('<Style ss:ID="center"><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:ReadingOrder="RightToLeft"/>' +
+            '<Font ss:FontName="Vazir" ss:Size="' + size + '" ss:Color="#334155"/>' + grid + '</Style>');
+        out.push('<Style ss:ID="centerAlt" ss:Parent="center"><Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/></Style>');
+        out.push('<Style ss:ID="amount"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/>' +
+            '<Font ss:FontName="Vazir" ss:Size="' + size + '" ss:Color="#334155"/>' +
+            '<NumberFormat ss:Format="#,##0"/>' + grid + '</Style>');
+        out.push('<Style ss:ID="amountAlt" ss:Parent="amount"><Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/></Style>');
+        out.push('<Style ss:ID="pending"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/>' +
+            '<Font ss:FontName="Vazir" ss:Size="' + size + '" ss:Bold="1" ss:Color="#C2410C"/>' + grid + '</Style>');
+        out.push('<Style ss:ID="pendingAlt" ss:Parent="pending"><Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/></Style>');
+        out.push('<Style ss:ID="passed"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/>' +
+            '<Font ss:FontName="Vazir" ss:Size="' + size + '" ss:Bold="1" ss:Color="#15803D"/>' + grid + '</Style>');
+        out.push('<Style ss:ID="passedAlt" ss:Parent="passed"><Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/></Style>');
+        out.push('<Style ss:ID="total">' +
+            '<Alignment ss:Horizontal="Center" ss:Vertical="Center"/>' +
+            '<Font ss:FontName="Vazir" ss:Size="' + (isA5 ? 9.5 : 11) + '" ss:Bold="1" ss:Color="#1E3A8A"/>' +
+            '<Interior ss:Color="#E0E7FF" ss:Pattern="Solid"/>' +
+            '<Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#2563EB"/></Borders></Style>');
+        out.push('<Style ss:ID="totalNum" ss:Parent="total"><NumberFormat ss:Format="#,##0"/></Style>');
+        out.push('<Style ss:ID="foot"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/>' +
+            '<Font ss:FontName="Vazir" ss:Size="8.5" ss:Italic="1" ss:Color="#94A3B8"/></Style>');
+        out.push('</Styles>');
+
+        out.push('<Worksheet ss:Name="گزارش چک‌ها">');
+        out.push('<Table ss:ExpandedColumnCount="7" ss:ExpandedRowCount="' + (6 + rows.length) + '"' +
+            ' x:FullColumns="1" x:FullRows="1" ss:DefaultRowHeight="' + (isA5 ? 17 : 19) + '">');
+        widths.forEach(function (w) {
+            out.push('<Column ss:AutoFitWidth="0" ss:Width="' + w + '"/>');
+        });
+
+        out.push('<Row ss:Height="' + (isA5 ? 30 : 40) + '">' +
+            '<Cell ss:MergeAcross="6" ss:StyleID="title"><Data ss:Type="String">' +
+            xmlEsc('گزارش چک‌ها') + '</Data></Cell></Row>');
+
+        out.push('<Row ss:Height="' + (isA5 ? 20 : 24) + '">' +
+            '<Cell ss:MergeAcross="6" ss:StyleID="sub"><Data ss:Type="String">' +
+            xmlEsc('تاریخ گزارش: ' + (meta.today || '—') + '  •  تعداد: ' + meta.count +
+                ' چک  •  جمع کل: ' + meta.totalText) +
+            '</Data></Cell></Row>');
+
+        out.push('<Row ss:Height="6"><Cell ss:StyleID="foot"><Data ss:Type="String"></Data></Cell></Row>');
+
+        out.push('<Row ss:Height="' + (isA5 ? 22 : 27) + '">');
+        EXPORT_COLUMNS.forEach(function (col) {
+            out.push('<Cell ss:StyleID="head"><Data ss:Type="String">' + xmlEsc(col.title) + '</Data></Cell>');
+        });
+        out.push('</Row>');
+
+        rows.forEach(function (item, index) {
+            var passed = item.status === 'passed';
+            var alt = index % 2 === 1;
+            out.push('<Row>');
+            out.push('<Cell ss:StyleID="' + (alt ? 'centerAlt' : 'center') + '"><Data ss:Type="Number">' + (index + 1) + '</Data></Cell>');
+            out.push('<Cell ss:StyleID="' + (alt ? 'cellAlt' : 'cell') + '"><Data ss:Type="String">' + xmlEsc(item.due_date_jalali || '—') + '</Data></Cell>');
+            out.push('<Cell ss:StyleID="' + (alt ? 'amountAlt' : 'amount') + '"><Data ss:Type="Number">' + (Number(item.amount) || 0) + '</Data></Cell>');
+            out.push('<Cell ss:StyleID="' + (alt ? 'centerAlt' : 'center') + '"><Data ss:Type="String">' + xmlEsc(item.check_number || '—') + '</Data></Cell>');
+            out.push('<Cell ss:StyleID="' + (alt ? 'cellAlt' : 'cell') + '"><Data ss:Type="String">' + xmlEsc(item.reason || '—') + '</Data></Cell>');
+            out.push('<Cell ss:StyleID="' + (alt ? 'cellAlt' : 'cell') + '"><Data ss:Type="String">' + xmlEsc(item.description || '—') + '</Data></Cell>');
+            out.push('<Cell ss:StyleID="' + (passed ? (alt ? 'passedAlt' : 'passed') : (alt ? 'pendingAlt' : 'pending')) + '"><Data ss:Type="String">' + (passed ? 'پاس شده' : 'در انتظار') + '</Data></Cell>');
+            out.push('</Row>');
+        });
+
+        out.push('<Row ss:Height="' + (isA5 ? 24 : 28) + '">');
+        out.push('<Cell ss:MergeAcross="1" ss:StyleID="total"><Data ss:Type="String">جمع کل</Data></Cell>');
+        out.push('<Cell ss:StyleID="totalNum"><Data ss:Type="Number">' + meta.total + '</Data></Cell>');
+        out.push('<Cell ss:MergeAcross="3" ss:StyleID="total"><Data ss:Type="String">' +
+            xmlEsc(meta.pendingCount + ' چک در انتظار، ' + meta.passedCount + ' چک پاس‌شده') + '</Data></Cell>');
+        out.push('</Row>');
+
+        out.push('<Row ss:Height="20"><Cell ss:MergeAcross="6" ss:StyleID="foot"><Data ss:Type="String">' +
+            xmlEsc('این گزارش به‌صورت خودکار توسط سامانه‌ی «مدیریت چک» ساخته شده است.') +
+            '</Data></Cell></Row>');
+
+        out.push('</Table>');
+        out.push('<WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">');
+        out.push('<PageSetup><Layout x:Orientation="Portrait" x:CenterHorizontal="1"/>' +
+            '<PageMargins x:Left="' + (isA5 ? 0.35 : 0.5) + '" x:Right="' + (isA5 ? 0.35 : 0.5) +
+            '" x:Top="' + (isA5 ? 0.45 : 0.65) + '" x:Bottom="' + (isA5 ? 0.5 : 0.6) + '"/></PageSetup>');
+        out.push('<FitToPage/><Print><ValidPrinterInfo/>' +
+            '<PaperSizeIndex>' + (isA5 ? 11 : 9) + '</PaperSizeIndex>' +
+            '<Scale>100</Scale><FitWidth>1</FitWidth><FitHeight>0</FitHeight>' +
+            '<HorizontalResolution>600</HorizontalResolution><VerticalResolution>600</VerticalResolution></Print>');
+        out.push('<DisplayRightToLeft/>');
+        out.push('<Selected/><ProtectObjects>False</ProtectObjects><ProtectScenarios>False</ProtectScenarios>');
+        out.push('</WorksheetOptions>');
+        out.push('</Worksheet>');
+        out.push('</Workbook>');
+
+        return out.join('');
+    }
+
+    function xmlEsc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[ch];
+        });
     }
 
     /* =========================================================
