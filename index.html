@@ -1598,7 +1598,7 @@
             };
         });
 
-        /* ردیف جمع کل */
+        /* جمع کل — آخرین ردیف گزارش */
         var totalRowIndex = 5 + rows.length;
         var totalRow = ws.getRow(totalRowIndex);
         totalRow.height = isA5 ? 24 : 28;
@@ -1633,17 +1633,11 @@
             };
         }
 
-        /* پانویس */
-        var footRowIndex = totalRowIndex + 2;
-        ws.mergeCells('A' + footRowIndex + ':G' + footRowIndex);
-        var foot = ws.getCell('A' + footRowIndex);
-        foot.value = 'این گزارش به‌صورت خودکار توسط سامانه‌ی «مدیریت چک» ساخته شده است.';
-        foot.font = { name: 'Vazir', size: 8.5, italic: true, color: { argb: 'FF94A3B8' } };
-        foot.alignment = { horizontal: 'center', vertical: 'middle' };
-        ws.getRow(footRowIndex).height = 20;
-
-        /* فیلتر و چاپ */
+        /* فیلتر، محدوده‌ی چاپ و تکرار سرستون در صفحه‌های بعد */
         ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: 4, column: lastCol } };
+        ws.pageSetup.printArea = 'A1:G' + totalRowIndex;
+        ws.pageSetup.printTitlesRow = '4:4';
+        ws.headerFooter = { oddFooter: '&C&P / &N' };
 
         return wb.xlsx.writeBuffer().then(function (buffer) {
             return new Blob([buffer], {
@@ -1750,7 +1744,7 @@
         out.push('</Styles>');
 
         out.push('<Worksheet ss:Name="گزارش چک‌ها">');
-        out.push('<Table ss:ExpandedColumnCount="7" ss:ExpandedRowCount="' + (6 + rows.length) + '"' +
+        out.push('<Table ss:ExpandedColumnCount="7" ss:ExpandedRowCount="' + (5 + rows.length) + '"' +
             ' x:FullColumns="1" x:FullRows="1" ss:DefaultRowHeight="' + (isA5 ? 17 : 19) + '">');
         widths.forEach(function (w) {
             out.push('<Column ss:AutoFitWidth="0" ss:Width="' + w + '"/>');
@@ -1794,10 +1788,6 @@
         out.push('<Cell ss:MergeAcross="3" ss:StyleID="total"><Data ss:Type="String">' +
             xmlEsc(meta.pendingCount + ' چک در انتظار، ' + meta.passedCount + ' چک پاس‌شده') + '</Data></Cell>');
         out.push('</Row>');
-
-        out.push('<Row ss:Height="20"><Cell ss:MergeAcross="6" ss:StyleID="foot"><Data ss:Type="String">' +
-            xmlEsc('این گزارش به‌صورت خودکار توسط سامانه‌ی «مدیریت چک» ساخته شده است.') +
-            '</Data></Cell></Row>');
 
         out.push('</Table>');
         out.push('<WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">');
