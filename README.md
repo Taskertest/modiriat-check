@@ -39,7 +39,8 @@ dadamir-check/
 ├─ .gitignore
 ├─ README.md                      ← همین راهنما
 ├─ assets/
-│  └─ fonts/                      ← فونت وزیر (سایت + نصب برای اکسل)
+│  ├─ fonts/                      ← فونت وزیر (سایت + نصب برای اکسل)
+│  └─ favicon.*                   ← آیکون سایت (SVG + PNG + ICO)
 ├─ sql/
 │  ├─ 01_schema.sql               ← ساخت جدول
 │  ├─ 02_rls_policies.sql         ← قوانین امنیتی (اجباری)
