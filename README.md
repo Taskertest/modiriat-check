@@ -46,6 +46,7 @@ dadamir-check/
 │  ├─ 02_rls_policies.sql         ← قوانین امنیتی (اجباری)
 │  ├─ 03_realtime_optional.sql    ← همگام‌سازی زنده (اختیاری)
 │  ├─ 04_verify.sql               ← بررسی سالم بودن نصب
+│  ├─ 05_keepalive.sql            ← بیدار نگه‌داشتن پروژه (ضد Pause)
 │  └─ README.md
 └─ tools/
    └─ localstorage-export.html    ← استخراج داده‌های نسخه‌ی قبلی
@@ -79,7 +80,9 @@ dadamir-check/
 3. کل محتوای `sql/01_schema.sql` را کپی کن، در ادیتور بچسبان و **Run** بزن.
 4. دوباره **New query** بزن و همین کار را برای `sql/02_rls_policies.sql` انجام بده.
 5. (اختیاری) `sql/03_realtime_optional.sql` را هم اجرا کن.
-6. برای اطمینان، `sql/04_verify.sql` را اجرا کن؛ نباید خطایی بدهد.
+6. `sql/05_keepalive.sql` را اجرا کن تا پروژه‌ی رایگان بعد از یک هفته بی‌کاری
+   خودکار Pause نشود (جزئیات در بخش «بیدار ماندن پروژه»).
+7. برای اطمینان، `sql/04_verify.sql` را اجرا کن؛ نباید خطایی بدهد.
 
 > نتیجه: جدولی به نام `checks` ساخته می‌شود که فقط صاحب رکورد می‌تواند آن را ببیند.
 
@@ -250,6 +253,42 @@ https://Taskertest.github.io/modiriat-check/
 | فونت/آیکون‌ها لود نمی‌شوند | اتصال اینترنت یا فیلترشکن. کتابخانه‌ی Supabase از CDN می‌آید. |
 | بعد از آپلود، تغییرات دیده نمی‌شود | GitHub Pages چند دقیقه کش دارد؛ `Ctrl+F5` یا حالت ناشناس. |
 | داده‌های قدیمی در export پیدا نشد | مرورگر یا پروفایل دیگری بوده، یا داده‌های مرورگر پاک شده. |
+| سایت می‌گوید «پروژه Pause شده است» | داشبورد Supabase → پروژه → **Resume**؛ بعد از بازگشت، کرون‌های `sql/05_keepalive.sql` دوباره فعال می‌شوند. |
+
+---
+
+# بیدار ماندن پروژه (ضد Pause)
+
+پروژه‌های پلن **Free** اگر یک هفته «فعالیت کافی» نداشته باشند خودکار Pause می‌شوند.
+برای همین دو زمان‌بندِ داخلی روی خود دیتابیس نصب شده است (`sql/05_keepalive.sql`):
+
+| زمان‌بند | زمان اجرا | کار |
+|---|---|---|
+| `keepalive-http` | هر ۶ ساعت (ساعت‌های 00، 06، 12، 18 به وقت GMT) | یک درخواست HTTP واقعی به API پروژه؛ ردیف جدول `keepalive` خوانده می‌شود |
+| `keepalive-checks` | هر روز ۰۲:۴۲ GMT | کوئری مستقیم `select count(*) from public.checks` |
+
+چون هر دو با `pg_cron` **داخل خود Supabase** اجرا می‌شوند، به روشن بودن کامپیوتر،
+مرورگر یا هیچ سرویس بیرونی (GitHub Actions، cron-job.org و…) وابسته نیستند.
+
+بررسی سلامت:
+
+```sql
+select jobid, jobname, schedule, active from cron.job;
+
+select jobid, status, return_message, start_time
+from cron.job_run_details order by runid desc limit 10;
+
+select id, status_code, left(content, 60)
+from net._http_response order by id desc limit 5;
+```
+
+- `active = true` یعنی زمان‌بند روشن است.
+- در `job_run_details` باید `status = succeeded` ببینی.
+- در `net._http_response` باید `status_code = 200` ببینی.
+
+> اگر روزی پروژه با این حال Pause شد، از داشبورد **Resume** کن؛ بعد از بازگشت،
+> کرون‌ها خودشان دوباره فعال می‌شوند. یک نسخه‌ی متنی از این تنظیمات در
+> `sql/05_keepalive.sql` هست و هر وقت لازم شد می‌توانی دوباره اجرایش کنی.
 
 ---
 
