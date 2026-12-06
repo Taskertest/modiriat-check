@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>مدیریت چک — دادا امیر</title>
+    <style>
+        /* ---------- Base ---------- */
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .mono { font-family: Consolas, monospace; }
+
+        /* ---------- Header ---------- */
+        header {
+            background: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid #2563eb;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand h1 { margin: 0; font-size: 1.5rem; color: #1f2937; }
+        .brand .subtitle { font-size: 0.8rem; color: #6b7280; }
+        .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .btn-excel {
+            background-color: #16a34a;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.3s;
+        }
+        .btn-excel:hover { background-color: #15803d; }
+
+        .btn-secondary {
+            background: #fff;
+            border: 1px solid #d1d5db;
+            color: #374151;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .btn-secondary:hover { background: #f9fafb; border-color: #9ca3af; }
+        .btn-icon { padding: 9px; }
+
+        .user-chip {
+            font-size: 0.78rem;
+            color: #6b7280;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            padding: 7px 11px;
+            border-radius: 20px;
+            max-width: 230px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            direction: ltr;
+        }
+
+        /* ---------- Screens ---------- */
+        .center-wrap {
+            min-height: 72vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 0;
+        }
+        .card {
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 26px;
+        }
+        .auth-card { width: 100%; max-width: 410px; }
+        .auth-card h2 { margin: 0 0 6px; font-size: 1.25rem; color: #1f2937; }
+        .muted { color: #6b7280; font-size: 0.875rem; line-height: 1.9; margin: 6px 0 18px; }
+        .error-text { color: #dc2626; font-size: 0.875rem; min-height: 1.3em; margin: 10px 0 0; }
+
+        .setup-card { width: 100%; max-width: 720px; }
+        .setup-card h2 { margin: 0 0 4px; font-size: 1.2rem; color: #1f2937; }
+        .steps { margin: 10px 0 0; padding-right: 22px; line-height: 2.1; font-size: 0.88rem; color: #374151; }
+        .steps li { margin-bottom: 6px; }
+        .steps code {
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            direction: ltr;
+            display: inline-block;
+            font-family: Consolas, monospace;
+            font-size: 0.82rem;
+        }
+        .code-block {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 14px;
+            border-radius: 10px;
+            direction: ltr;
+            text-align: left;
+            font-family: Consolas, monospace;
+            font-size: 0.78rem;
+            overflow: auto;
+            line-height: 1.7;
+            margin-top: 8px;
+        }
+        .notice {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            line-height: 1.9;
+            margin-top: 16px;
+        }
+        .notice.warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+
+        /* ---------- Stats ---------- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .stat-label { font-size: 0.85rem; color: #6b7280; }
+        .stat-value { font-size: 1.4rem; font-weight: bold; color: #1f2937; }
+        .stat-pending-val { color: #f59e0b; }
+        .stat-total-val { color: #2563eb; }
+
+        /* ---------- Layout ---------- */
+        .main-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        @media (min-width: 992px) {
+            .main-grid { grid-template-columns: 350px 1fr; }
+        }
+
+        /* ---------- Form ---------- */
+        .form-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.9rem; color: #4b5563; }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.3s;
+        }
+        input:focus, textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .btn-submit {
+            width: 100%;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+        .btn-submit:hover { background-color: #1d4ed8; }
+        .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+        .btn-cancel {
+            width: 100%;
+            background-color: #94a3b8;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 8px;
+            margin-top: 8px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        /* ---------- Table ---------- */
+        .table-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        .table-header {
+            padding: 15px 20px;
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .count-badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+        }
+        .sync-state { font-size: 0.75rem; color: #9ca3af; }
+        .search-box { position: relative; max-width: 320px; width: 100%; }
+        .search-box input {
+            padding: 8px 35px 8px 10px;
+            font-size: 0.85rem;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        .search-icon {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        th {
+            background-color: #f8fafc;
+            color: #64748b;
+            font-weight: 600;
+            text-align: right;
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            white-space: nowrap;
+        }
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            vertical-align: middle;
+        }
+        tr.passed { background-color: #f0fdf4; }
+        tr.passed td { color: #166534; }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .status-pending { background-color: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; }
+        .status-passed { background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+
+        .action-btns { display: flex; gap: 5px; justify-content: center; }
+        .btn-action {
+            border: none;
+            padding: 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-delete { background: #fee2e2; color: #ef4444; }
+        .btn-delete:hover { background: #fecaca; }
+        .btn-edit { background: #e0f2fe; color: #0284c7; }
+        .btn-edit:hover { background: #bae6fd; }
+
+        #emptyState { padding: 40px; text-align: center; color: #9ca3af; display: none; }
+
+        #refreshBtn.spinning svg { animation: spin 0.9s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ---------- Notification ---------- */
+        #notification {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            transform: translateX(-200%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 1000;
+            max-width: 90vw;
+        }
+        #notification.show { transform: translateX(0); }
+        .notify-success { background-color: #16a34a; }
+        .notify-error { background-color: #ef4444; }
+        .notify-info { background-color: #2563eb; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="notification"></div>
+
+    <!-- ================= SETUP SCREEN ================= -->
+    <div id="setupScreen" hidden>
+        <div class="center-wrap">
+            <div class="card setup-card">
+                <h2>اتصال به دیتابیس هنوز تنظیم نشده</h2>
+                <p class="muted">
+                    این نسخه داده‌ها را در Supabase ذخیره می‌کند تا از هر دستگاه و هر جایی در دسترس باشد.
+                    برای فعال‌سازی، این مراحل را یک‌بار انجام بده:
+                </p>
+
+                <ol class="steps">
+                    <li>در <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com</a> یک پروژه بساز.</li>
+                    <li>در بخش <b>SQL Editor</b> محتوای فایل‌های <code>sql/01_schema.sql</code> و <code>sql/02_rls_policies.sql</code> را اجرا کن.</li>
+                    <li>در <b>Authentication → Users</b> کاربر خودت را با ایمیل و رمز بساز.</li>
+                    <li>از <b>Project Settings → API</b> مقدار <code>Project URL</code> و <code>anon public key</code> را بردار.</li>
+                    <li>این دو مقدار را داخل فایل <code>config.js</code> بگذار:</li>
+                </ol>
+
+                <div class="code-block">window.APP_CONFIG = {
+  SUPABASE_URL: "https://xxxxx.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOi..."
+};</div>
+
+                <div class="notice warn">
+                    راهنمای کامل قدم‌به‌قدم در فایل <b>README.md</b> کنار همین صفحه نوشته شده است.
+                </div>
+
+                <p id="setupErr" class="error-text"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= LOGIN SCREEN ================= -->
+    <div id="authScreen" hidden>
+        <div class="center-wrap">
+            <div class="card auth-card">
+                <h2>ورود به مدیریت چک</h2>
+                <p class="muted">برای دیدن چک‌ها باید وارد حساب خودت شوی.</p>
+
+                <form id="loginForm" autocomplete="on">
+                    <div class="form-group">
+                        <label for="loginEmail">ایمیل</label>
+                        <input type="email" id="loginEmail" dir="ltr" style="text-align:left;"
+                               placeholder="you@example.com" autocomplete="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">رمز عبور</label>
+                        <input type="password" id="loginPassword" dir="ltr" style="text-align:left;"
+                               placeholder="••••••••" autocomplete="current-password" required>
+                    </div>
+                    <button type="submit" id="loginBtn" class="btn-submit">ورود</button>
+                    <p id="authError" class="error-text"></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= APP SCREEN ================= -->
+    <div id="appScreen" hidden>
+
+        <header>
+            <div class="brand">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                    <path d="M15 2H9a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1Z"/>
+                </svg>
+                <div>
+                    <h1>مدیریت چک‌های صیادی رستوران دادا امیر</h1>
+                    <span class="subtitle">طراحی توسط مسیح</span>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <span id="userEmail" class="user-chip" title="حساب کاربری"></span>
+
+                <button type="button" id="refreshBtn" class="btn-secondary btn-icon" title="بروزرسانی لیست">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                </button>
+
+                <button type="button" id="exportBtn" class="btn-excel">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                    </svg>
+                    خروجی اکسل
+                </button>
+
+                <button type="button" id="importBtn" class="btn-secondary" title="بارگذاری داده از فایل JSON">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    بارگذاری داده
+                </button>
+
+                <button type="button" id="logoutBtn" class="btn-secondary btn-icon" title="خروج از حساب">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">مجموع چک‌های در انتظار (پاس نشده)</span>
+                <span id="pendingTotal" class="stat-value stat-pending-val">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">مجموع کل چک‌ها</span>
+                <span id="grandTotal" class="stat-value stat-total-val">0</span>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <!-- Form -->
+            <div class="form-card">
+                <h3 id="formTitle" style="margin-top: 0; color: #374151; border-bottom: 1px solid #eee; padding-bottom: 10px;">ثبت چک جدید</h3>
+                <form id="checkForm">
+                    <input type="hidden" id="editId" value="">
+
+                    <div class="form-group">
+                        <label for="inputDate">تاریخ سررسید</label>
+                        <input type="text" id="inputDate" placeholder="1404/03/15" required dir="ltr"
+                               style="text-align: left;" maxlength="10" inputmode="numeric">
+                    </div>
+                    <div class="form-group">
+                        <label for="inputAmount">مبلغ (ریال)</label>
+                        <input type="text" id="inputAmount" placeholder="0" required dir="ltr"
+                               style="text-align: left;" inputmode="numeric">
+                    </div>
+                    <div class="form-group">
+                        <label for="inputNumber">شماره چک</label>
+                        <input type="text" id="inputNumber" placeholder="0" required dir="ltr" style="text-align: left;">
+                    </div>
+                    <div class="form-group">
+                        <label for="inputReason">بابت</label>
+                        <input type="text" id="inputReason" placeholder="خرید کالا">
+                    </div>
+                    <div class="form-group">
+                        <label for="inputDesc">توضیحات</label>
+                        <textarea id="inputDesc" rows="2" placeholder="توضیحات تکمیلی..."></textarea>
+                    </div>
+
+                    <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="inputPassed" style="width: 20px; height: 20px;">
+                        <label for="inputPassed" style="margin: 0; cursor: pointer;">این چک پاس شده است؟</label>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn-submit">ثبت در لیست</button>
+                    <button type="button" id="cancelBtn" class="btn-cancel" style="display:none;">انصراف از ویرایش</button>
+                </form>
+            </div>
+
+            <!-- Table -->
+            <div class="table-card">
+                <div class="table-header">
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <span style="font-weight: bold; color: #374151;">لیست چک‌ها</span>
+                        <span id="countBadge" class="count-badge">0 عدد</span>
+                        <span id="syncState" class="sync-state"></span>
+                    </div>
+
+                    <div class="search-box">
+                        <span class="search-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            </svg>
+                        </span>
+                        <input type="text" id="searchInput" placeholder="جستجو در شماره چک، بابت، توضیحات...">
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table id="checkTable">
+                        <thead>
+                            <tr>
+                                <th>تاریخ</th>
+                                <th>مبلغ</th>
+                                <th>شماره چک</th>
+                                <th>بابت / توضیحات</th>
+                                <th style="text-align:center;">وضعیت</th>
+                                <th style="text-align:center;">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div id="emptyState">
+                        <p id="emptyMessage">هیچ چکی ثبت نشده است</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+    'use strict';
+
+    /* =========================================================
+       تنظیمات و وضعیت
+       ========================================================= */
+    var CFG = window.APP_CONFIG || {};
+    var TABLE = 'checks';
+    var CACHE_KEY = 'dadamir-checks-cache-v1';
+    var FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+    var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+    var sb = null;
+    var session = null;
+    var checks = [];
+    var isEditing = false;
+    var busy = false;
+
+    function $(id) { return document.getElementById(id); }
+
+    document.addEventListener('DOMContentLoaded', boot);
+
+    /* =========================================================
+       شروع برنامه
+       ========================================================= */
+    function boot() {
+        wireUi();
+
+        if (!CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY) {
+            showScreen('setup');
+            return;
+        }
+
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+            showScreen('setup');
+            setSetupError('کتابخانه‌ی Supabase بارگذاری نشد. اتصال اینترنت را بررسی کن و صفحه را دوباره باز کن.');
+            return;
+        }
+
+        try {
+            sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
+                auth: {
+                    persistSession: true,
+                    autoRefreshToken: true,
+                    detectSessionInUrl: false
+                }
+            });
+        } catch (err) {
+            showScreen('setup');
+            setSetupError('اتصال به Supabase ناموفق بود: ' + (err && err.message ? err.message : err));
+            return;
+        }
+
+        sb.auth.onAuthStateChange(function (event, s) {
+            if (event === 'SIGNED_OUT' || !s) {
+                session = null;
+                showScreen('auth');
+            }
+        });
+
+        sb.auth.getSession().then(function (res) {
+            if (res.error) {
+                showScreen('auth');
+                $('authError').textContent = 'خطا در بررسی نشست: ' + res.error.message;
+                return;
+            }
+            if (!res.data.session) {
+                showScreen('auth');
+                return;
+            }
+            session = res.data.session;
+            enterApp();
+        });
+    }
+
+    function wireUi() {
+        $('loginForm').addEventListener('submit', onLogin);
+        $('checkForm').addEventListener('submit', onFormSubmit);
+        $('cancelBtn').addEventListener('click', resetForm);
+        $('exportBtn').addEventListener('click', exportToExcel);
+        $('logoutBtn').addEventListener('click', onLogout);
+        $('refreshBtn').addEventListener('click', function () { loadChecks(true); });
+        $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+        $('importFile').addEventListener('change', onImportFile);
+
+        $('inputDate').addEventListener('input', function (e) { formatDateInput(e.target); });
+        $('inputAmount').addEventListener('input', function (e) { formatAmountInput(e.target); });
+        $('searchInput').addEventListener('input', renderTable);
+
+        document.querySelector('#checkTable tbody').addEventListener('click', onTableClick);
+    }
+
+    function showScreen(name) {
+        $('setupScreen').hidden = name !== 'setup';
+        $('authScreen').hidden = name !== 'auth';
+        $('appScreen').hidden = name !== 'app';
+
+        if (name === 'auth') {
+            window.setTimeout(function () {
+                var el = $('loginEmail');
+                if (el && !el.value) el.focus();
+            }, 80);
+        }
+    }
+
+    function setSetupError(msg) {
+        var el = $('setupErr');
+        if (el) el.textContent = msg;
+    }
+
+    /* =========================================================
+       ورود / خروج
+       ========================================================= */
+    function onLogin(e) {
+        e.preventDefault();
+
+        var email = $('loginEmail').value.trim();
+        var password = $('loginPassword').value;
+        $('authError').textContent = '';
+
+        if (!email || !password) {
+            $('authError').textContent = 'ایمیل و رمز عبور را وارد کن.';
+            return;
+        }
+
+        setLoginBusy(true);
+
+        sb.auth.signInWithPassword({ email: email, password: password })
+            .then(function (res) {
+                if (res.error) {
+                    $('authError').textContent = authMessage(res.error);
+                    return;
+                }
+                $('loginPassword').value = '';
+                session = res.data.session;
+                enterApp();
+            })
+            .catch(function () {
+                $('authError').textContent = 'اتصال به سرور برقرار نشد. اینترنت را بررسی کن.';
+            })
+            .then(function () {
+                setLoginBusy(false);
+            });
+    }
+
+    function setLoginBusy(on) {
+        var btn = $('loginBtn');
+        btn.disabled = on;
+        btn.textContent = on ? 'در حال ورود…' : 'ورود';
+    }
+
+    function authMessage(error) {
+        var m = (error && error.message) || '';
+        if (/Invalid login credentials/i.test(m)) return 'ایمیل یا رمز عبور اشتباه است.';
+        if (/Email not confirmed/i.test(m)) return 'ایمیل تأیید نشده است. در پنل Supabase کاربر را تأیید کن.';
+        if (/Failed to fetch|NetworkError|fetch failed/i.test(m)) return 'اتصال به سرور برقرار نشد. اینترنت را بررسی کن.';
+        return 'ورود ناموفق: ' + m;
+    }
+
+    function enterApp() {
+        showScreen('app');
+        $('userEmail').textContent = (session && session.user && session.user.email) || '';
+        resetForm();
+        return loadChecks(false);
+    }
+
+    function onLogout() {
+        var done = function () {
+            session = null;
+            checks = [];
+            $('loginPassword').value = '';
+            $('authError').textContent = '';
+            showScreen('auth');
+        };
+        if (!sb) { done(); return; }
+        sb.auth.signOut().then(done).catch(done);
+    }
+
+    /* =========================================================
+       خواندن و نوشتن داده‌ها
+       ========================================================= */
+    function loadChecks(showToast) {
+        $('refreshBtn').classList.add('spinning');
+
+        return sb.from(TABLE)
+            .select('*')
+            .order('due_date_jalali', { ascending: true })
+            .order('created_at', { ascending: true })
+            .then(function (res) {
+                if (res.error) {
+                    if (isAuthError(res.error)) {
+                        notify('نشست منقضی شده؛ دوباره وارد شو.', 'error');
+                        onLogout();
+                        return;
+                    }
+                    var cached = readCache();
+                    if (cached.length) {
+                        checks = cached;
+                        renderTable();
+                        notify('اتصال برقرار نشد؛ آخرین داده‌های ذخیره‌شده نمایش داده می‌شود.', 'error');
+                    } else {
+                        notify('خطا در دریافت داده‌ها: ' + res.error.message, 'error');
+                    }
+                    return;
+                }
+
+                checks = res.data || [];
+                sortChecks();
+                writeCache(checks);
+                renderTable();
+                if (showToast) notify('لیست بروزرسانی شد', 'info');
+            })
+            .catch(function (err) {
+                notify('خطای شبکه: ' + (err && err.message ? err.message : err), 'error');
+            })
+            .then(function () {
+                $('refreshBtn').classList.remove('spinning');
+            });
+    }
+
+    function onFormSubmit(e) {
+        e.preventDefault();
+        if (busy) return;
+
+        var date = toEnDigits($('inputDate').value.trim());
+        var amountStr = toEnDigits($('inputAmount').value).replace(/[^\d]/g, '');
+        var number = toEnDigits($('inputNumber').value).trim();
+        var reason = $('inputReason').value.trim();
+        var description = $('inputDesc').value.trim();
+        var status = $('inputPassed').checked ? 'passed' : 'pending';
+        var editId = $('editId').value;
+
+        if (!/^\d{4}\/\d{2}\/\d{2}$/.test(date)) {
+            notify('تاریخ را کامل و به شکل 1404/03/15 وارد کن', 'error');
+            $('inputDate').focus();
+            return;
+        }
+        if (!amountStr || Number(amountStr) <= 0) {
+            notify('مبلغ را به درستی وارد کن', 'error');
+            $('inputAmount').focus();
+            return;
+        }
+        if (!number) {
+            notify('شماره چک را وارد کن', 'error');
+            $('inputNumber').focus();
+            return;
+        }
+
+        var payload = {
+            due_date_jalali: date,
+            amount: Number(amountStr),
+            check_number: number,
+            reason: reason,
+            description: description,
+            status: status
+        };
+
+        setSaving(true);
+
+        var request;
+        if (isEditing && editId) {
+            request = sb.from(TABLE).update(payload).eq('id', editId).select().single();
+        } else {
+            request = sb.from(TABLE).insert(payload).select().single();
+        }
+
+        request.then(function (res) {
+            if (res.error) {
+                handleWriteError(res.error);
+                return;
+            }
+
+            if (isEditing && editId) {
+                var i = checks.findIndex(function (c) { return c.id === editId; });
+                if (i > -1) checks[i] = res.data; else checks.push(res.data);
+                notify('چک بروزرسانی شد', 'info');
+            } else {
+                checks.push(res.data);
+                notify('چک جدید ثبت شد', 'success');
+            }
+
+            sortChecks();
+            writeCache(checks);
+            renderTable();
+            resetForm();
+        }).catch(function (err) {
+            notify('اتصال برقرار نشد: ' + (err && err.message ? err.message : err), 'error');
+        }).then(function () {
+            setSaving(false);
+        });
+    }
+
+    function handleWriteError(error) {
+        if (isAuthError(error)) {
+            notify('نشست منقضی شده؛ دوباره وارد شو.', 'error');
+            onLogout();
+            return;
+        }
+        if (error.code === '23514' || error.code === '22P02') {
+            notify('مقدار وارد‌شده معتبر نیست (تاریخ یا مبلغ).', 'error');
+            return;
+        }
+        notify('ذخیره نشد: ' + error.message, 'error');
+    }
+
+    function setSaving(on) {
+        busy = on;
+        var btn = $('submitBtn');
+        btn.disabled = on;
+        btn.textContent = on ? 'در حال ذخیره…' : (isEditing ? 'بروزرسانی چک' : 'ثبت در لیست');
+    }
+
+    function editCheck(id) {
+        var c = checks.find(function (x) { return x.id === id; });
+        if (!c) return;
+
+        isEditing = true;
+        $('editId').value = c.id;
+        $('inputDate').value = c.due_date_jalali || '';
+        $('inputAmount').value = c.amount ? formatNumber(c.amount) : '';
+        $('inputNumber').value = c.check_number || '';
+        $('inputReason').value = c.reason || '';
+        $('inputDesc').value = c.description || '';
+        $('inputPassed').checked = c.status === 'passed';
+
+        $('formTitle').textContent = 'ویرایش چک';
+        $('submitBtn').textContent = 'بروزرسانی چک';
+        $('cancelBtn').style.display = 'block';
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetForm() {
+        isEditing = false;
+        busy = false;
+        $('checkForm').reset();
+        $('editId').value = '';
+        $('formTitle').textContent = 'ثبت چک جدید';
+        $('submitBtn').textContent = 'ثبت در لیست';
+        $('submitBtn').disabled = false;
+        $('cancelBtn').style.display = 'none';
+    }
+
+    function deleteCheck(id) {
+        var c = checks.find(function (x) { return x.id === id; });
+        if (!c) return;
+
+        var label = c.check_number ? ('شماره چک ' + c.check_number) : 'این چک';
+        if (!confirm('آیا از حذف ' + label + ' مطمئنی؟')) return;
+
+        sb.from(TABLE).delete().eq('id', id).then(function (res) {
+            if (res.error) {
+                handleWriteError(res.error);
+                return;
+            }
+            checks = checks.filter(function (x) { return x.id !== id; });
+            writeCache(checks);
+            renderTable();
+            notify('چک حذف شد', 'error');
+        }).catch(function (err) {
+            notify('حذف انجام نشد: ' + (err && err.message ? err.message : err), 'error');
+        });
+    }
+
+    function toggleStatus(id) {
+        var c = checks.find(function (x) { return x.id === id; });
+        if (!c) return;
+
+        var previous = c.status;
+        var next = previous === 'passed' ? 'pending' : 'passed';
+        c.status = next;
+        renderTable();
+
+        sb.from(TABLE).update({ status: next }).eq('id', id).then(function (res) {
+            if (res.error) {
+                c.status = previous;
+                renderTable();
+                handleWriteError(res.error);
+                return;
+            }
+            writeCache(checks);
+        }).catch(function (err) {
+            c.status = previous;
+            renderTable();
+            notify('تغییر وضعیت ذخیره نشد: ' + (err && err.message ? err.message : err), 'error');
+        });
+    }
+
+    function onTableClick(e) {
+        var el = e.target.closest('[data-action]');
+        if (!el) return;
+        var id = el.getAttribute('data-id');
+        var action = el.getAttribute('data-action');
+        if (action === 'edit') editCheck(id);
+        else if (action === 'delete') deleteCheck(id);
+        else if (action === 'toggle') toggleStatus(id);
+    }
+
+    /* =========================================================
+       بارگذاری از فایل (مهاجرت از نسخه‌ی قبلی)
+       ========================================================= */
+    function onImportFile(e) {
+        var file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+
+        file.text().then(function (text) {
+            var raw;
+            try {
+                raw = JSON.parse(text);
+            } catch (err) {
+                notify('فایل JSON معتبر نیست.', 'error');
+                return null;
+            }
+
+            if (!Array.isArray(raw) || !raw.length) {
+                notify('در این فایل رکوردی پیدا نشد.', 'error');
+                return null;
+            }
+
+            var rows = raw.map(normalizeLegacy).filter(Boolean);
+            if (!rows.length) {
+                notify('هیچ رکورد معتبری در فایل نبود.', 'error');
+                return null;
+            }
+
+            var existing = {};
+            checks.forEach(function (c) { existing[dedupeKey(c)] = true; });
+
+            var fresh = [];
+            rows.forEach(function (r) {
+                var k = dedupeKey(r);
+                if (existing[k]) return;
+                existing[k] = true;
+                fresh.push(r);
+            });
+
+            if (!fresh.length) {
+                notify('همه‌ی رکوردهای فایل قبلاً ثبت شده‌اند.', 'info');
+                return null;
+            }
+
+            if (!confirm(formatNumber(fresh.length) + ' رکورد جدید پیدا شد و به حساب تو اضافه می‌شود. ادامه بدهم؟')) {
+                return null;
+            }
+
+            var done = 0;
+            var size = 200;
+            var index = 0;
+
+            function sendChunk() {
+                if (index >= fresh.length) return Promise.resolve();
+                var chunk = fresh.slice(index, index + size);
+                index += size;
+
+                return sb.from(TABLE).insert(chunk).then(function (res) {
+                    if (res.error) {
+                        handleWriteError(res.error);
+                        return;
+                    }
+                    done += chunk.length;
+                    return sendChunk();
+                });
+            }
+
+            return sendChunk().then(function () {
+                return loadChecks(false);
+            }).then(function () {
+                if (done) notify(formatNumber(done) + ' رکورد با موفقیت وارد شد', 'success');
+            });
+        }).catch(function (err) {
+            notify('خواندن فایل ناموفق بود: ' + (err && err.message ? err.message : err), 'error');
+        });
+    }
+
+    function normalizeLegacy(o) {
+        if (!o || typeof o !== 'object') return null;
+
+        var date = toEnDigits(String(o.due_date_jalali || o.date || '').trim());
+        var amountStr = toEnDigits(String(o.amount == null ? '' : o.amount)).replace(/[^\d]/g, '');
+
+        if (!/^\d{4}\/\d{2}\/\d{2}$/.test(date)) return null;
+        if (!amountStr) return null;
+
+        return {
+            due_date_jalali: date,
+            amount: Number(amountStr),
+            check_number: toEnDigits(String(o.check_number || o.number || '').trim()),
+            reason: String(o.reason || '').trim(),
+            description: String(o.description || o.desc || '').trim(),
+            status: o.status === 'passed' ? 'passed' : 'pending'
+        };
+    }
+
+    function dedupeKey(c) {
+        return [c.due_date_jalali, c.amount, c.check_number, c.reason].join('|');
+    }
+
+    /* =========================================================
+       نمایش
+       ========================================================= */
+    function sortChecks() {
+        checks.sort(function (a, b) {
+            var d = String(a.due_date_jalali).localeCompare(String(b.due_date_jalali));
+            if (d !== 0) return d;
+            return String(a.created_at || '').localeCompare(String(b.created_at || ''));
+        });
+    }
+
+    function renderTable() {
+        var tbody = document.querySelector('#checkTable tbody');
+        var term = toEnDigits($('searchInput').value).trim().toLowerCase();
+
+        tbody.innerHTML = '';
+
+        var list = checks.filter(function (c) {
+            if (!term) return true;
+            var hay = [
+                c.check_number, c.reason, c.description,
+                c.due_date_jalali, String(c.amount)
+            ].join(' ').toLowerCase();
+            return hay.indexOf(term) !== -1;
+        });
+
+        $('countBadge').textContent = formatNumber(list.length) + ' عدد';
+        $('syncState').textContent = 'بروزرسانی: ' + new Date().toLocaleTimeString('fa-IR');
+        updateSummary();
+
+        $('emptyState').style.display = list.length ? 'none' : 'block';
+        $('emptyMessage').textContent = term
+            ? 'موردی با این جستجو یافت نشد'
+            : 'هیچ چکی ثبت نشده است';
+
+        if (!list.length) return;
+
+        var frag = document.createDocumentFragment();
+
+        list.forEach(function (c) {
+            var passed = c.status === 'passed';
+            var tr = document.createElement('tr');
+            if (passed) tr.classList.add('passed');
+
+            tr.innerHTML =
+                '<td dir="ltr" style="font-weight:bold;">' + esc(c.due_date_jalali) + '</td>' +
+                '<td dir="ltr" style="color:#2563eb; font-weight:bold;">' + formatNumber(c.amount) + '</td>' +
+                '<td dir="ltr" class="mono">' + (esc(c.check_number) || '-') + '</td>' +
+                '<td>' +
+                    '<div style="font-weight:bold;">' + (esc(c.reason) || '-') + '</div>' +
+                    '<div style="font-size:0.8rem; color:#6b7280;">' + esc(c.description) + '</div>' +
+                '</td>' +
+                '<td style="text-align:center;">' +
+                    '<span class="status-badge ' + (passed ? 'status-passed' : 'status-pending') + '" ' +
+                          'data-action="toggle" data-id="' + esc(c.id) + '">' +
+                        (passed ? 'پاس شده' : 'در انتظار') +
+                    '</span>' +
+                '</td>' +
+                '<td>' +
+                    '<div class="action-btns">' +
+                        '<button type="button" class="btn-action btn-edit" data-action="edit" data-id="' + esc(c.id) + '" title="ویرایش">' +
+                            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+                                '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>' +
+                                '<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>' +
+                            '</svg>' +
+                        '</button>' +
+                        '<button type="button" class="btn-action btn-delete" data-action="delete" data-id="' + esc(c.id) + '" title="حذف">' +
+                            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+                                '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>' +
+                                '<path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>' +
+                            '</svg>' +
+                        '</button>' +
+                    '</div>' +
+                '</td>';
+
+            frag.appendChild(tr);
+        });
+
+        tbody.appendChild(frag);
+    }
+
+    function updateSummary() {
+        var total = 0;
+        var pending = 0;
+
+        checks.forEach(function (c) {
+            var amount = Number(c.amount) || 0;
+            total += amount;
+            if (c.status !== 'passed') pending += amount;
+        });
+
+        $('pendingTotal').textContent = formatNumber(pending);
+        $('grandTotal').textContent = formatNumber(total);
+    }
+
+    /* =========================================================
+       خروجی اکسل
+       ========================================================= */
+    function exportToExcel() {
+        if (!checks.length) {
+            notify('لیستی برای خروجی وجود ندارد', 'error');
+            return;
+        }
+
+        var rows = checks.map(function (c) {
+            return '<tr>' +
+                '<td>' + esc(c.due_date_jalali) + '</td>' +
+                '<td>' + esc(String(c.amount)) + '</td>' +
+                '<td>' + esc(c.check_number) + '</td>' +
+                '<td>' + esc(c.reason) + '</td>' +
+                '<td>' + esc(c.description) + '</td>' +
+                '<td>' + (c.status === 'passed' ? 'پاس شده' : 'در انتظار') + '</td>' +
+            '</tr>';
+        }).join('');
+
+        var html = '\uFEFF' +
+            '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+            'xmlns:x="urn:schemas-microsoft-com:office:excel" ' +
+            'xmlns="http://www.w3.org/TR/REC-html40">' +
+            '<head><meta charset="UTF-8">' +
+            '<style>td{mso-number-format:"\\@";text-align:right;}</style></head>' +
+            '<body dir="rtl">' +
+            '<h3>گزارش چک‌های صیادی — دادا امیر</h3>' +
+            '<table border="1"><thead><tr style="background-color:#eee;">' +
+            '<th>تاریخ سررسید</th><th>مبلغ (ریال)</th><th>شماره چک</th>' +
+            '<th>بابت</th><th>توضیحات</th><th>وضعیت</th>' +
+            '</tr></thead><tbody>' + rows + '</tbody></table>' +
+            '</body></html>';
+
+        var blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'CheckList_Report.xls';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        notify('فایل اکسل صادر شد');
+    }
+
+    /* =========================================================
+       ابزارهای کمکی
+       ========================================================= */
+    function formatDateInput(input) {
+        var v = toEnDigits(input.value).replace(/\D/g, '').slice(0, 8);
+        var out = v.slice(0, 4);
+        if (v.length > 4) out += '/' + v.slice(4, 6);
+        if (v.length > 6) out += '/' + v.slice(6, 8);
+        input.value = out;
+    }
+
+    function formatAmountInput(input) {
+        var digits = toEnDigits(input.value).replace(/[^\d]/g, '');
+        input.value = digits ? formatNumber(digits) : '';
+    }
+
+    function toEnDigits(value) {
+        return String(value == null ? '' : value)
+            .replace(/[۰-۹]/g, function (d) { return String(FA_DIGITS.indexOf(d)); })
+            .replace(/[٠-٩]/g, function (d) { return String(AR_DIGITS.indexOf(d)); });
+    }
+
+    function formatNumber(n) {
+        var digits = String(n == null ? '' : n).replace(/[^\d]/g, '');
+        if (!digits) return '0';
+        return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function esc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+    }
+
+    function isAuthError(error) {
+        if (!error) return false;
+        var code = String(error.code || '');
+        var msg = String(error.message || '') + ' ' + String(error.details || '');
+        return code === 'PGRST301' || code === '401' ||
+               /JWT|jwt|token is expired|invalid claim|missing sub/i.test(msg);
+    }
+
+    function notify(msg, type) {
+        var el = $('notification');
+        el.textContent = msg;
+        el.className = 'notify-' + (type || 'success') + ' show';
+        window.clearTimeout(notify._timer);
+        notify._timer = window.setTimeout(function () {
+            el.className = 'notify-' + (type || 'success');
+        }, 3800);
+    }
+
+    function cacheKey() {
+        var uid = (session && session.user && session.user.id) || 'guest';
+        return CACHE_KEY + ':' + uid;
+    }
+
+    function writeCache(rows) {
+        try { localStorage.setItem(cacheKey(), JSON.stringify(rows || [])); } catch (e) {}
+    }
+
+    function readCache() {
+        try {
+            var raw = localStorage.getItem(cacheKey());
+            if (!raw) return [];
+            var v = JSON.parse(raw);
+            return Array.isArray(v) ? v : [];
+        } catch (e) {
+            return [];
+        }
+    }
+})();
+</script>
+</body>
+</html>
