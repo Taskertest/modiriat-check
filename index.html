@@ -271,6 +271,149 @@
             font-family: inherit;
         }
 
+        /* ---------- Jalali date picker ---------- */
+        .date-field { position: relative; }
+        .date-field input { padding-right: 46px; }
+        .date-icon-btn {
+            position: absolute;
+            top: 50%;
+            right: 6px;
+            transform: translateY(-50%);
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-radius: 8px;
+            background: #eff6ff;
+            color: #2563eb;
+            cursor: pointer;
+            transition: background 0.18s, color 0.18s;
+        }
+        .date-icon-btn:hover { background: #dbeafe; }
+        .date-icon-btn:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+        .date-icon-btn svg { width: 19px; height: 19px; display: block; }
+
+        .jalali-picker {
+            position: absolute;
+            z-index: 80;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 100%;
+            max-width: 320px;
+            min-width: 0;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+            direction: rtl;
+            animation: jp-pop 0.14s ease-out;
+        }
+        @keyframes jp-pop {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .jp-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        .jp-nav {
+            flex: none;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-radius: 9px;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 1.05rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .jp-nav:hover { background: #e2e8f0; }
+        .jp-head-center { display: flex; align-items: center; gap: 2px; }
+        .jp-title {
+            border: 0;
+            background: transparent;
+            padding: 5px 7px;
+            border-radius: 7px;
+            color: #1f2937;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .jp-title:hover { background: #eff6ff; color: #1d4ed8; }
+        .jp-sep { color: #cbd5e1; font-size: 0.8rem; }
+        .jp-view { display: block; }
+        .jp-weekdays, .jp-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+        .jp-weekdays span {
+            padding: 3px 0 5px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.72rem;
+            font-weight: 500;
+        }
+        .jp-day {
+            aspect-ratio: 1 / 1;
+            min-height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: #334155;
+            font-size: 0.86rem;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+        }
+        .jp-day:hover { background: #eff6ff; }
+        .jp-day.is-outside { color: #cbd5e1; }
+        .jp-day.is-today { box-shadow: inset 0 0 0 1px #93c5fd; color: #1d4ed8; font-weight: 700; }
+        .jp-day.is-selected { background: #2563eb; color: #fff; font-weight: 700; box-shadow: none; }
+        .jp-day.is-selected:hover { background: #1d4ed8; }
+        .jp-months, .jp-years { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 2px 0; }
+        .jp-cell {
+            padding: 10px 4px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            background: #f8fafc;
+            color: #334155;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .jp-cell:hover { background: #eff6ff; border-color: #bfdbfe; }
+        .jp-cell.is-current { border-color: #bfdbfe; color: #1d4ed8; font-weight: 700; }
+        .jp-cell.is-selected { background: #2563eb; border-color: #2563eb; color: #fff; font-weight: 700; }
+        .jp-foot {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .jp-action {
+            flex: 1;
+            padding: 8px 6px;
+            border: 0;
+            border-radius: 8px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .jp-action:hover { background: #dbeafe; }
+        .jp-action.jp-clear { background: #f8fafc; color: #64748b; }
+        .jp-action.jp-clear:hover { background: #f1f5f9; }
+
         /* ---------- Form status (segmented) ---------- */
         .status-options {
             display: grid;
@@ -725,6 +868,10 @@
                 padding: 12px 16px;
                 font-size: 0.9rem;
             }
+
+            .jalali-picker { max-width: 100%; padding: 9px; }
+            .jp-day { min-height: 34px; }
+            .date-icon-btn { width: 36px; height: 36px; }
         }
     </style>
 </head>
@@ -863,8 +1010,49 @@
 
                     <div class="form-group">
                         <label for="inputDate">تاریخ سررسید</label>
-                        <input type="text" id="inputDate" placeholder="1404/03/15" required dir="ltr"
-                               style="text-align: left;" maxlength="10" inputmode="numeric">
+                        <div class="date-field">
+                            <input type="text" id="inputDate" placeholder="1404/03/15" required dir="ltr"
+                                   style="text-align: left;" maxlength="10" inputmode="numeric"
+                                   aria-haspopup="dialog" aria-expanded="false" aria-controls="jalaliPicker">
+                            <button type="button" id="datePickerBtn" class="date-icon-btn"
+                                    aria-label="باز کردن تقویم شمسی" aria-expanded="false"
+                                    aria-controls="jalaliPicker" title="انتخاب از تقویم">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                    <path d="M16 3v4M8 3v4M3 11h18"></path>
+                                </svg>
+                            </button>
+
+                            <div id="jalaliPicker" class="jalali-picker" role="dialog"
+                                 aria-label="تقویم شمسی" hidden>
+                                <div class="jp-head">
+                                    <button type="button" class="jp-nav" data-jp-nav="-1"
+                                            aria-label="ماه قبل">›</button>
+                                    <div class="jp-head-center">
+                                        <button type="button" id="jpMonthBtn" class="jp-title"
+                                                aria-label="انتخاب ماه">ماه</button>
+                                        <span class="jp-sep">/</span>
+                                        <button type="button" id="jpYearBtn" class="jp-title"
+                                                aria-label="انتخاب سال">سال</button>
+                                    </div>
+                                    <button type="button" class="jp-nav" data-jp-nav="1"
+                                            aria-label="ماه بعد">‹</button>
+                                </div>
+
+                                <div id="jpDays" class="jp-view">
+                                    <div class="jp-weekdays" aria-hidden="true"></div>
+                                    <div class="jp-days" role="grid" aria-label="روزهای ماه"></div>
+                                </div>
+                                <div id="jpMonths" class="jp-view jp-months" aria-label="ماه‌های سال" hidden></div>
+                                <div id="jpYears" class="jp-view jp-years" aria-label="سال‌ها" hidden></div>
+
+                                <div class="jp-foot">
+                                    <button type="button" id="jpToday" class="jp-action">امروز</button>
+                                    <button type="button" id="jpClear" class="jp-action jp-clear">پاک کردن</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="inputAmount">مبلغ (تومان)</label>
@@ -1025,6 +1213,12 @@
     var busy = false;
     var currentFilter = 'all';
 
+    var jpViewMode = 'days';
+    var jpYear = 0;
+    var jpMonth = 1;
+    var jpSelected = null;
+    var jpToday = null;
+
     function $(id) { return document.getElementById(id); }
 
     document.addEventListener('DOMContentLoaded', boot);
@@ -1097,7 +1291,12 @@
             if (option) exportToExcel(option.getAttribute('data-export-format'));
         });
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !$('exportModal').hidden) closeExportDialog();
+            if (e.key !== 'Escape') return;
+            if (!$('exportModal').hidden) closeExportDialog();
+            if (!$('jalaliPicker').hidden) {
+                closeDatePicker();
+                $('datePickerBtn').focus();
+            }
         });
         $('logoutBtn').addEventListener('click', onLogout);
         $('refreshBtn').addEventListener('click', function () { loadChecks(true); });
@@ -1105,6 +1304,34 @@
         $('importFile').addEventListener('change', onImportFile);
 
         $('inputDate').addEventListener('input', function (e) { formatDateInput(e.target); });
+        $('inputDate').addEventListener('blur', function (e) {
+            var normalized = normalizeJalaliText(e.target.value);
+            if (normalized) e.target.value = normalized;
+        });
+        $('datePickerBtn').addEventListener('click', toggleDatePicker);
+        $('jalaliPicker').addEventListener('click', onPickerClick);
+        $('jpMonthBtn').addEventListener('click', function () {
+            jpViewMode = 'months';
+            renderPicker();
+        });
+        $('jpYearBtn').addEventListener('click', function () {
+            jpViewMode = 'years';
+            renderPicker();
+        });
+        $('jpToday').addEventListener('click', function () {
+            var t = todayJalali();
+            selectJalaliDate(t.y, t.m, t.d);
+        });
+        $('jpClear').addEventListener('click', function () {
+            $('inputDate').value = '';
+            closeDatePicker();
+            $('inputDate').focus();
+        });
+        document.addEventListener('click', function (e) {
+            if ($('jalaliPicker').hidden) return;
+            if ($('jalaliPicker').contains(e.target) || $('datePickerBtn').contains(e.target)) return;
+            closeDatePicker();
+        });
         $('inputAmount').addEventListener('input', function (e) { formatAmountInput(e.target); });
         $('searchInput').addEventListener('input', renderTable);
 
@@ -1248,7 +1475,8 @@
         e.preventDefault();
         if (busy) return;
 
-        var date = toEnDigits($('inputDate').value.trim());
+        var date = normalizeJalaliText($('inputDate').value);
+        $('inputDate').value = date;
         var amountStr = toEnDigits($('inputAmount').value).replace(/[^\d]/g, '');
         var number = toEnDigits($('inputNumber').value).trim();
         var reason = $('inputReason').value.trim();
@@ -1259,6 +1487,11 @@
 
         if (!/^\d{4}\/\d{2}\/\d{2}$/.test(date)) {
             notify('تاریخ را کامل و به شکل 1404/03/15 وارد کن', 'error');
+            $('inputDate').focus();
+            return;
+        }
+        if (!parseJalaliDate(date)) {
+            notify('تاریخ شمسی وارد شده معتبر نیست؛ روز و ماه را بررسی کن', 'error');
             $('inputDate').focus();
             return;
         }
@@ -1360,6 +1593,7 @@
     function resetForm() {
         isEditing = false;
         busy = false;
+        closeDatePicker();
         $('checkForm').reset();
         $('editId').value = '';
         $('formTitle').textContent = 'ثبت چک جدید';
@@ -2165,14 +2399,372 @@
     }
 
     /* =========================================================
+       تقویم شمسی (تبدیل جلالی، بدون کتابخانه‌ی خارجی)
+       ========================================================= */
+    var JP_MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+                     'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+    var JP_WEEKDAYS = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+    var JP_WEEKDAYS_FULL = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+    var JP_BREAKS = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635,
+                     2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+
+    function jpDiv(a, b) { return ~~(a / b); }
+    function jpMod(a, b) { return a - ~~(a / b) * b; }
+
+    function jalCal(jy, withoutLeap) {
+        var bl = JP_BREAKS.length;
+        var gy = jy + 621;
+        var leapJ = -14;
+        var jp = JP_BREAKS[0];
+        var jm, jump, leap, leapG, march, n, i;
+
+        for (i = 1; i < bl; i += 1) {
+            jm = JP_BREAKS[i];
+            jump = jm - jp;
+            if (jy < jm) break;
+            leapJ = leapJ + jpDiv(jump, 33) * 8 + jpDiv(jpMod(jump, 33), 4);
+            jp = jm;
+        }
+        n = jy - jp;
+
+        leapJ = leapJ + jpDiv(n, 33) * 8 + jpDiv(jpMod(n, 33) + 3, 4);
+        if (jpMod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+
+        leapG = jpDiv(gy, 4) - jpDiv((jpDiv(gy, 100) + 1) * 3, 4) - 150;
+        march = 20 + leapJ - leapG;
+
+        if (!withoutLeap) {
+            if (jump - n < 6) n = n - jump + jpDiv(jump + 4, 33) * 33;
+            leap = jpMod(jpMod(n + 1, 33) - 1, 4);
+            if (leap === -1) leap = 4;
+        }
+
+        return { leap: leap, gy: gy, march: march };
+    }
+
+    function j2d(jy, jm, jd) {
+        var r = jalCal(jy, true);
+        return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - jpDiv(jm, 7) * (jm - 7) + jd - 1;
+    }
+
+    function d2j(jdn) {
+        var gy = d2g(jdn).gy;
+        var jy = gy - 621;
+        var r = jalCal(jy, false);
+        var jdn1f = g2d(gy, 3, r.march);
+        var jd, jm, k;
+
+        k = jdn - jdn1f;
+        if (k >= 0) {
+            if (k <= 185) {
+                jm = 1 + jpDiv(k, 31);
+                jd = jpMod(k, 31) + 1;
+                return { jy: jy, jm: jm, jd: jd };
+            }
+            k -= 186;
+        } else {
+            jy -= 1;
+            k += 179;
+            if (r.leap === 1) k += 1;
+        }
+        jm = 7 + jpDiv(k, 30);
+        jd = jpMod(k, 30) + 1;
+        return { jy: jy, jm: jm, jd: jd };
+    }
+
+    function g2d(gy, gm, gd) {
+        var d = jpDiv((gy + jpDiv(gm - 8, 6) + 100100) * 1461, 4) +
+                jpDiv(153 * jpMod(gm + 9, 12) + 2, 5) +
+                gd - 34840408;
+        d = d - jpDiv(jpDiv(gy + 100100 + jpDiv(gm - 8, 6), 100) * 3, 4) + 752;
+        return d;
+    }
+
+    function d2g(jdn) {
+        var j = 4 * jdn + 139361631;
+        var i, gd, gm, gy;
+        j = j + jpDiv(jpDiv(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+        i = jpDiv(jpMod(j, 1461), 4) * 5 + 308;
+        gd = jpDiv(jpMod(i, 153), 5) + 1;
+        gm = jpMod(jpDiv(i, 153), 12) + 1;
+        gy = jpDiv(j, 1461) - 100100 + jpDiv(8 - gm, 6);
+        return { gy: gy, gm: gm, gd: gd };
+    }
+
+    function isLeapJalaliYear(jy) {
+        return jalCal(jy, false).leap === 0;
+    }
+
+    function jalaaliMonthLength(jy, jm) {
+        if (jm <= 6) return 31;
+        if (jm <= 11) return 30;
+        return isLeapJalaliYear(jy) ? 30 : 29;
+    }
+
+    function todayJalali() {
+        var now = new Date();
+        var j = d2j(g2d(now.getFullYear(), now.getMonth() + 1, now.getDate()));
+        return { y: j.jy, m: j.jm, d: j.jd };
+    }
+
+    function isValidJalaliDate(y, m, d) {
+        if (!(y >= 1000 && y <= 2999)) return false;
+        if (!(m >= 1 && m <= 12)) return false;
+        if (!(d >= 1)) return false;
+        return d <= jalaaliMonthLength(y, m);
+    }
+
+    function parseJalaliDate(value) {
+        var match = /^(\d{4})\/(\d{2})\/(\d{2})$/.exec(toEnDigits(String(value == null ? '' : value).trim()));
+        if (!match) return null;
+        var y = Number(match[1]);
+        var m = Number(match[2]);
+        var d = Number(match[3]);
+        if (!isValidJalaliDate(y, m, d)) return null;
+        return { y: y, m: m, d: d };
+    }
+
+    function normalizeJalaliText(value) {
+        var v = toEnDigits(String(value == null ? '' : value).trim());
+        var match = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(v);
+        if (!match) return v;
+        return match[1] + '/' + pad2(Number(match[2])) + '/' + pad2(Number(match[3]));
+    }
+
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+    function pad4(n) { return ('000' + n).slice(-4); }
+    function toFaDigits(value) {
+        return String(value == null ? '' : value).replace(/\d/g, function (d) {
+            return FA_DIGITS.charAt(Number(d));
+        });
+    }
+
+    function toggleDatePicker() {
+        if ($('jalaliPicker').hidden) openDatePicker();
+        else closeDatePicker();
+    }
+
+    function openDatePicker() {
+        if (!jpToday) jpToday = todayJalali();
+        jpSelected = parseJalaliDate($('inputDate').value);
+        var base = jpSelected || jpToday;
+        jpYear = Math.max(1000, Math.min(2999, base.y));
+        jpMonth = base.m;
+        jpViewMode = 'days';
+        renderPicker();
+
+        $('jalaliPicker').hidden = false;
+        $('datePickerBtn').setAttribute('aria-expanded', 'true');
+        $('inputDate').setAttribute('aria-expanded', 'true');
+
+        var target = $('jalaliPicker').querySelector('.jp-day.is-selected') ||
+                     $('jalaliPicker').querySelector('.jp-day.is-today');
+        if (target) {
+            try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+        }
+    }
+
+    function closeDatePicker() {
+        var picker = $('jalaliPicker');
+        if (!picker) return;
+        picker.hidden = true;
+        $('datePickerBtn').setAttribute('aria-expanded', 'false');
+        $('inputDate').setAttribute('aria-expanded', 'false');
+    }
+
+    function shiftPicker(dir) {
+        if (jpViewMode === 'years') {
+            jpYear = Math.max(1000, Math.min(2999, jpYear + dir * 12));
+        } else if (jpViewMode === 'months') {
+            jpYear = Math.max(1000, Math.min(2999, jpYear + dir));
+        } else {
+            var idx = (jpMonth - 1) + dir;
+            jpYear += Math.floor(idx / 12);
+            jpMonth = ((idx % 12) + 12) % 12 + 1;
+            if (jpYear < 1000) { jpYear = 1000; jpMonth = 1; }
+            if (jpYear > 2999) { jpYear = 2999; jpMonth = 12; }
+        }
+        renderPicker();
+    }
+
+    function selectJalaliDate(y, m, d) {
+        $('inputDate').value = pad4(y) + '/' + pad2(m) + '/' + pad2(d);
+        closeDatePicker();
+        $('datePickerBtn').focus();
+    }
+
+    function onPickerClick(e) {
+        var target = e.target;
+        if (!target || !target.closest) return;
+
+        var nav = target.closest('[data-jp-nav]');
+        if (nav) {
+            shiftPicker(Number(nav.getAttribute('data-jp-nav')));
+            return;
+        }
+
+        var day = target.closest('[data-jp-y]');
+        if (day) {
+            selectJalaliDate(
+                Number(day.getAttribute('data-jp-y')),
+                Number(day.getAttribute('data-jp-m')),
+                Number(day.getAttribute('data-jp-d'))
+            );
+            return;
+        }
+
+        var month = target.closest('[data-jp-month]');
+        if (month) {
+            jpMonth = Number(month.getAttribute('data-jp-month'));
+            jpViewMode = 'days';
+            renderPicker();
+            return;
+        }
+
+        var year = target.closest('[data-jp-year]');
+        if (year) {
+            jpYear = Number(year.getAttribute('data-jp-year'));
+            jpViewMode = 'months';
+            renderPicker();
+        }
+    }
+
+    function yearPageStart() {
+        var start = 1000 + Math.floor((jpYear - 1000) / 12) * 12;
+        if (start < 1000) start = 1000;
+        if (start > 2988) start = 2988;
+        return start;
+    }
+
+    function renderPicker() {
+        if (!jpToday) jpToday = todayJalali();
+
+        var inDays = jpViewMode === 'days';
+        var inMonths = jpViewMode === 'months';
+        var inYears = jpViewMode === 'years';
+
+        $('jpDays').hidden = !inDays;
+        $('jpMonths').hidden = !inMonths;
+        $('jpYears').hidden = !inYears;
+
+        var monthBtn = $('jpMonthBtn');
+        var yearBtn = $('jpYearBtn');
+        var sep = $('jalaliPicker').querySelector('.jp-sep');
+
+        monthBtn.hidden = inYears;
+        monthBtn.textContent = JP_MONTHS[jpMonth - 1];
+        if (sep) sep.hidden = inYears;
+
+        if (inYears) {
+            var start = yearPageStart();
+            yearBtn.textContent = toFaDigits(start) + ' – ' + toFaDigits(start + 11);
+        } else {
+            yearBtn.textContent = toFaDigits(jpYear);
+        }
+
+        if (inDays) renderPickerDays();
+        if (inMonths) renderPickerMonths();
+        if (inYears) renderPickerYears();
+    }
+
+    function renderPickerDays() {
+        var weekdays = $('jalaliPicker').querySelector('.jp-weekdays');
+        weekdays.innerHTML = JP_WEEKDAYS.map(function (w, i) {
+            return '<span title="' + JP_WEEKDAYS_FULL[i] + '">' + w + '</span>';
+        }).join('');
+
+        var firstJdn = j2d(jpYear, jpMonth, 1);
+        var lead = (firstJdn + 2) % 7;
+        var len = jalaaliMonthLength(jpYear, jpMonth);
+        var prevYear = jpMonth === 1 ? jpYear - 1 : jpYear;
+        var prevMonth = jpMonth === 1 ? 12 : jpMonth - 1;
+        var nextYear = jpMonth === 12 ? jpYear + 1 : jpYear;
+        var nextMonth = jpMonth === 12 ? 1 : jpMonth + 1;
+        var prevLen = jalaaliMonthLength(prevYear, prevMonth);
+        var html = [];
+        var i, d;
+
+        for (i = 0; i < lead; i++) {
+            d = prevLen - lead + 1 + i;
+            html.push(dayButton(prevYear, prevMonth, d, true));
+        }
+        for (d = 1; d <= len; d++) {
+            html.push(dayButton(jpYear, jpMonth, d, false));
+        }
+        var total = Math.ceil((lead + len) / 7) * 7;
+        for (i = 1; i <= total - lead - len; i++) {
+            html.push(dayButton(nextYear, nextMonth, i, true));
+        }
+
+        $('jpDays').querySelector('.jp-days').innerHTML = html.join('');
+    }
+
+    function dayButton(y, m, d, outside) {
+        var cls = 'jp-day';
+        if (outside) cls += ' is-outside';
+
+        var isToday = jpToday && y === jpToday.y && m === jpToday.m && d === jpToday.d;
+        var isSelected = jpSelected && y === jpSelected.y && m === jpSelected.m && d === jpSelected.d;
+        if (isToday) cls += ' is-today';
+        if (isSelected) cls += ' is-selected';
+
+        var label = JP_WEEKDAYS_FULL[(j2d(y, m, d) + 2) % 7] + ' ' + toFaDigits(d) + ' ' +
+                    JP_MONTHS[m - 1] + ' ' + toFaDigits(y);
+
+        return '<button type="button" class="' + cls + '" data-jp-y="' + y + '" data-jp-m="' + m +
+               '" data-jp-d="' + d + '" aria-label="' + label + '"' +
+               (isSelected ? ' aria-selected="true"' : '') + '>' + toFaDigits(d) + '</button>';
+    }
+
+    function renderPickerMonths() {
+        var html = [];
+        for (var i = 0; i < 12; i++) {
+            var m = i + 1;
+            var cls = 'jp-cell';
+            if (m === jpMonth) cls += ' is-current';
+            if (jpSelected && jpYear === jpSelected.y && m === jpSelected.m) cls += ' is-selected';
+            html.push('<button type="button" class="' + cls + '" data-jp-month="' + m + '">' +
+                      JP_MONTHS[i] + '</button>');
+        }
+        $('jpMonths').innerHTML = html.join('');
+    }
+
+    function renderPickerYears() {
+        var start = yearPageStart();
+        var html = [];
+        for (var y = start; y < start + 12; y++) {
+            var cls = 'jp-cell';
+            if (y === jpYear) cls += ' is-current';
+            if (jpSelected && y === jpSelected.y) cls += ' is-selected';
+            html.push('<button type="button" class="' + cls + '" data-jp-year="' + y + '">' +
+                      toFaDigits(y) + '</button>');
+        }
+        $('jpYears').innerHTML = html.join('');
+    }
+
+    /* =========================================================
        ابزارهای کمکی
        ========================================================= */
     function formatDateInput(input) {
-        var v = toEnDigits(input.value).replace(/\D/g, '').slice(0, 8);
-        var out = v.slice(0, 4);
-        if (v.length > 4) out += '/' + v.slice(4, 6);
-        if (v.length > 6) out += '/' + v.slice(6, 8);
-        input.value = out;
+        var raw = toEnDigits(input.value).replace(/[^\d\/\-]/g, '').replace(/-/g, '/');
+        var parts = raw.split('/');
+
+        if (parts.length === 1) {
+            var digits = parts[0].slice(0, 8);
+            var out = digits.slice(0, 4);
+            if (digits.length > 4) out += '/' + digits.slice(4, 6);
+            if (digits.length > 6) out += '/' + digits.slice(6, 8);
+            input.value = out;
+            return;
+        }
+
+        var year = (parts[0] || '').slice(0, 4);
+        var month = (parts[1] || '').slice(0, 2);
+        var day = (parts[2] || '').slice(0, 2);
+        var value = year;
+        if (parts.length > 1) value += '/' + month;
+        if (parts.length > 2) value += '/' + day;
+        input.value = value;
     }
 
     function formatAmountInput(input) {
