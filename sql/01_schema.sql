@@ -26,7 +26,7 @@ create table if not exists public.checks (
     reason           text         not null default '',
     description      text         not null default '',
     status           text         not null default 'pending'
-                                  check (status in ('pending', 'passed')),
+                                  check (status in ('pending', 'passed', 'returned')),
 
     created_at       timestamptz  not null default now(),
     updated_at       timestamptz  not null default now()
@@ -35,7 +35,7 @@ create table if not exists public.checks (
 comment on table  public.checks                 is 'مدیریت چک';
 comment on column public.checks.amount          is 'مبلغ به ریال (عدد صحیح، بدون اعشار)';
 comment on column public.checks.due_date_jalali is 'تاریخ سررسید شمسی به شکل YYYY/MM/DD';
-comment on column public.checks.status          is 'pending = در انتظار / passed = پاس شده';
+comment on column public.checks.status          is 'pending = در انتظار / passed = پاس شده / returned = برگشت شده';
 comment on column public.checks.owner_id        is 'کاربر مالک رکورد (auth.users)';
 
 -- ---------------------------------------------------------------------
@@ -76,6 +76,10 @@ select
     count(*)                                                  as total_count,
     coalesce(sum(amount), 0)                                  as total_amount,
     count(*) filter (where status = 'pending')                as pending_count,
-    coalesce(sum(amount) filter (where status = 'pending'), 0) as pending_amount
+    coalesce(sum(amount) filter (where status = 'pending'), 0) as pending_amount,
+    count(*) filter (where status = 'passed')                 as passed_count,
+    coalesce(sum(amount) filter (where status = 'passed'), 0)  as passed_amount,
+    count(*) filter (where status = 'returned')               as returned_count,
+    coalesce(sum(amount) filter (where status = 'returned'), 0) as returned_amount
 from public.checks
 group by owner_id;
