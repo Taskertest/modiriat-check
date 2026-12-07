@@ -4,7 +4,7 @@
    استراتژی: شبکه اول، کش به‌عنوان پشتیبان.
    ===================================================================== */
 
-const CACHE_NAME = 'modiriat-check-v1';
+const CACHE_NAME = 'modiriat-check-v2';
 
 const APP_SHELL = [
   './',
