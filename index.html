@@ -265,6 +265,49 @@
             font-family: inherit;
         }
 
+        /* ---------- Form status (segmented) ---------- */
+        .status-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .status-option { position: relative; display: block; margin: 0; cursor: pointer; }
+        .status-option input {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: 0;
+        }
+        .status-option span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 4px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 0.84rem;
+            font-weight: 600;
+            text-align: center;
+            transition: 0.18s;
+        }
+        .status-option input:focus-visible + span {
+            outline: 2px solid #93c5fd;
+            outline-offset: 2px;
+        }
+        .status-option--pending input:checked + span {
+            background: #fff7ed; border-color: #fdba74; color: #c2410c;
+        }
+        .status-option--passed input:checked + span {
+            background: #dcfce7; border-color: #86efac; color: #15803d;
+        }
+        .status-option--returned input:checked + span {
+            background: #fee2e2; border-color: #fca5a5; color: #b91c1c;
+        }
+
         /* ---------- Table ---------- */
         .table-card {
             background: white;
@@ -291,6 +334,67 @@
         }
         .sync-state { font-size: 0.75rem; color: #9ca3af; }
         .search-box { position: relative; max-width: 320px; width: 100%; }
+
+        /* ---------- Status filter bar ---------- */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px 20px;
+            background: #fff;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .filter-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #475569;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.18s;
+            font-family: inherit;
+        }
+        .filter-btn:hover { background: #eef2f7; }
+        .filter-btn .filter-count {
+            display: inline-block;
+            min-width: 22px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: #475569;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-align: center;
+        }
+        .filter-btn[data-filter="all"].is-active {
+            background: #2563eb; border-color: #2563eb; color: #fff;
+        }
+        .filter-btn[data-filter="pending"].is-active {
+            background: #fff7ed; border-color: #fdba74; color: #c2410c;
+        }
+        .filter-btn[data-filter="passed"].is-active {
+            background: #dcfce7; border-color: #86efac; color: #15803d;
+        }
+        .filter-btn[data-filter="returned"].is-active {
+            background: #fee2e2; border-color: #fca5a5; color: #b91c1c;
+        }
+        .filter-btn[data-filter="all"].is-active .filter-count {
+            background: rgba(255,255,255,0.25); color: #fff;
+        }
+        .filter-btn[data-filter="pending"].is-active .filter-count {
+            background: #ffedd5; color: #c2410c;
+        }
+        .filter-btn[data-filter="passed"].is-active .filter-count {
+            background: #bbf7d0; color: #15803d;
+        }
+        .filter-btn[data-filter="returned"].is-active .filter-count {
+            background: #fecaca; color: #b91c1c;
+        }
         .search-box input {
             padding: 8px 35px 8px 10px;
             font-size: 0.85rem;
@@ -323,6 +427,8 @@
         }
         tr.passed { background-color: #f0fdf4; }
         tr.passed td { color: #166534; }
+        tr.returned { background-color: #fef2f2; }
+        tr.returned td { color: #991b1b; }
 
         .status-badge {
             display: inline-block;
@@ -336,6 +442,7 @@
         }
         .status-pending { background-color: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; }
         .status-passed { background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .status-returned { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
 
         .action-btns { display: flex; gap: 5px; justify-content: center; }
         .btn-action {
@@ -561,7 +668,7 @@
         }
         @media (min-width: 620px) and (max-width: 900px) {
             #checkForm .form-group:has(#inputDesc),
-            #checkForm .form-group:has(#inputPassed) { grid-column: 1 / -1; }
+            #checkForm .form-group:has(.status-options) { grid-column: 1 / -1; }
         }
 
         /* --- گوشی --- */
@@ -598,6 +705,10 @@
 
             .table-header { padding: 14px; }
             .search-box input { font-size: 1rem; padding: 10px 36px 10px 12px; }
+
+            .filter-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 14px; }
+            .filter-btn { justify-content: center; padding: 9px 10px; font-size: 0.86rem; }
+            .status-option span { padding: 11px 4px; font-size: 0.82rem; }
 
             #notification {
                 left: 10px;
@@ -767,9 +878,22 @@
                         <textarea id="inputDesc" rows="2" placeholder="توضیحات تکمیلی..."></textarea>
                     </div>
 
-                    <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
-                        <input type="checkbox" id="inputPassed" style="width: 20px; height: 20px;">
-                        <label for="inputPassed" style="margin: 0; cursor: pointer;">این چک پاس شده است؟</label>
+                    <div class="form-group">
+                        <label>وضعیت چک</label>
+                        <div class="status-options" role="radiogroup" aria-label="وضعیت چک">
+                            <label class="status-option status-option--pending">
+                                <input type="radio" name="inputStatus" value="pending" checked>
+                                <span>در انتظار</span>
+                            </label>
+                            <label class="status-option status-option--passed">
+                                <input type="radio" name="inputStatus" value="passed">
+                                <span>پاس شده</span>
+                            </label>
+                            <label class="status-option status-option--returned">
+                                <input type="radio" name="inputStatus" value="returned">
+                                <span>برگشت شده</span>
+                            </label>
+                        </div>
                     </div>
 
                     <button type="submit" id="submitBtn" class="btn-submit">ثبت در لیست</button>
@@ -794,6 +918,21 @@
                         </span>
                         <input type="text" id="searchInput" placeholder="جستجو در شماره چک، بابت، توضیحات...">
                     </div>
+                </div>
+
+                <div class="filter-bar" id="filterBar" role="group" aria-label="فیلتر وضعیت چک">
+                    <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">
+                        همه <span class="filter-count" data-count="all">0</span>
+                    </button>
+                    <button type="button" class="filter-btn" data-filter="passed" aria-pressed="false">
+                        پاس شده <span class="filter-count" data-count="passed">0</span>
+                    </button>
+                    <button type="button" class="filter-btn" data-filter="pending" aria-pressed="false">
+                        در انتظار <span class="filter-count" data-count="pending">0</span>
+                    </button>
+                    <button type="button" class="filter-btn" data-filter="returned" aria-pressed="false">
+                        برگشت شده <span class="filter-count" data-count="returned">0</span>
+                    </button>
                 </div>
 
                 <div class="table-wrapper">
@@ -878,6 +1017,7 @@
     var checks = [];
     var isEditing = false;
     var busy = false;
+    var currentFilter = 'all';
 
     function $(id) { return document.getElementById(id); }
 
@@ -961,6 +1101,14 @@
         $('inputDate').addEventListener('input', function (e) { formatDateInput(e.target); });
         $('inputAmount').addEventListener('input', function (e) { formatAmountInput(e.target); });
         $('searchInput').addEventListener('input', renderTable);
+
+        $('filterBar').addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-filter]');
+            if (!btn) return;
+            currentFilter = btn.getAttribute('data-filter');
+            syncFilterButtons();
+            renderTable();
+        });
 
         document.querySelector('#checkTable tbody').addEventListener('click', onTableClick);
     }
@@ -1099,7 +1247,8 @@
         var number = toEnDigits($('inputNumber').value).trim();
         var reason = $('inputReason').value.trim();
         var description = $('inputDesc').value.trim();
-        var status = $('inputPassed').checked ? 'passed' : 'pending';
+        var statusEl = document.querySelector('input[name="inputStatus"]:checked');
+        var status = normalizeStatus(statusEl ? statusEl.value : 'pending');
         var editId = $('editId').value;
 
         if (!/^\d{4}\/\d{2}\/\d{2}$/.test(date)) {
@@ -1193,7 +1342,7 @@
         $('inputNumber').value = c.check_number || '';
         $('inputReason').value = c.reason || '';
         $('inputDesc').value = c.description || '';
-        $('inputPassed').checked = c.status === 'passed';
+        setStatusRadio(c.status);
 
         $('formTitle').textContent = 'ویرایش چک';
         $('submitBtn').textContent = 'بروزرسانی چک';
@@ -1238,8 +1387,10 @@
         var c = checks.find(function (x) { return x.id === id; });
         if (!c) return;
 
-        var previous = c.status;
-        var next = previous === 'passed' ? 'pending' : 'passed';
+        var previous = normalizeStatus(c.status);
+        var next = previous === 'pending' ? 'passed'
+                 : previous === 'passed' ? 'returned'
+                 : 'pending';
         c.status = next;
         renderTable();
 
@@ -1360,7 +1511,7 @@
             check_number: toEnDigits(String(o.check_number || o.number || '').trim()),
             reason: String(o.reason || '').trim(),
             description: String(o.description || o.desc || '').trim(),
-            status: o.status === 'passed' ? 'passed' : 'pending'
+            status: normalizeStatus(o.status)
         };
     }
 
@@ -1386,6 +1537,7 @@
         tbody.innerHTML = '';
 
         var list = checks.filter(function (c) {
+            if (currentFilter !== 'all' && normalizeStatus(c.status) !== currentFilter) return false;
             if (!term) return true;
             var hay = [
                 c.check_number, c.reason, c.description,
@@ -1394,6 +1546,7 @@
             return hay.indexOf(term) !== -1;
         });
 
+        updateFilterCounts();
         $('countBadge').textContent = formatNumber(list.length) + ' عدد';
         $('syncState').textContent = 'بروزرسانی: ' + new Date().toLocaleTimeString('fa-IR');
         updateSummary();
@@ -1401,16 +1554,18 @@
         $('emptyState').style.display = list.length ? 'none' : 'block';
         $('emptyMessage').textContent = term
             ? 'موردی با این جستجو یافت نشد'
-            : 'هیچ چکی ثبت نشده است';
+            : currentFilter === 'all'
+                ? 'هیچ چکی ثبت نشده است'
+                : 'چکی با وضعیت «' + statusLabel(currentFilter) + '» وجود ندارد';
 
         if (!list.length) return;
 
         var frag = document.createDocumentFragment();
 
         list.forEach(function (c) {
-            var passed = c.status === 'passed';
+            var status = normalizeStatus(c.status);
             var tr = document.createElement('tr');
-            if (passed) tr.classList.add('passed');
+            if (status !== 'pending') tr.classList.add(status);
 
             tr.innerHTML =
                 '<td dir="ltr" data-label="تاریخ" style="font-weight:bold;">' + esc(c.due_date_jalali) + '</td>' +
@@ -1421,9 +1576,9 @@
                     '<div style="font-size:0.8rem; color:#6b7280;">' + esc(c.description) + '</div>' +
                 '</td>' +
                 '<td data-label="وضعیت" style="text-align:center;">' +
-                    '<span class="status-badge ' + (passed ? 'status-passed' : 'status-pending') + '" ' +
-                          'data-action="toggle" data-id="' + esc(c.id) + '">' +
-                        (passed ? 'پاس شده' : 'در انتظار') +
+                    '<span class="status-badge status-' + status + '" ' +
+                          'data-action="toggle" data-id="' + esc(c.id) + '" title="تغییر وضعیت">' +
+                        statusLabel(status) +
                     '</span>' +
                 '</td>' +
                 '<td data-label="عملیات">' +
@@ -1449,6 +1604,27 @@
         tbody.appendChild(frag);
     }
 
+    function updateFilterCounts() {
+        var counts = { all: checks.length, pending: 0, passed: 0, returned: 0 };
+        checks.forEach(function (c) {
+            var s = normalizeStatus(c.status);
+            counts[s]++;
+        });
+        Object.keys(counts).forEach(function (key) {
+            var el = document.querySelector('.filter-count[data-count="' + key + '"]');
+            if (el) el.textContent = formatNumber(counts[key]);
+        });
+    }
+
+    function syncFilterButtons() {
+        var buttons = document.querySelectorAll('#filterBar .filter-btn');
+        for (var i = 0; i < buttons.length; i++) {
+            var on = buttons[i].getAttribute('data-filter') === currentFilter;
+            buttons[i].classList.toggle('is-active', on);
+            buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+    }
+
     function updateSummary() {
         var total = 0;
         var pending = 0;
@@ -1456,9 +1632,10 @@
 
         checks.forEach(function (c) {
             var amount = Number(c.amount) || 0;
+            var status = normalizeStatus(c.status);
             total += amount;
-            if (c.status === 'passed') passed += amount;
-            else pending += amount;
+            if (status === 'passed') passed += amount;
+            else if (status === 'pending') pending += amount;
         });
 
         $('pendingTotal').textContent = formatNumber(pending);
@@ -1531,12 +1708,18 @@
         var pending = 0;
         var pendingCount = 0;
         var passedCount = 0;
+        var returned = 0;
+        var returnedCount = 0;
 
         rows.forEach(function (c) {
             var amount = Number(c.amount) || 0;
+            var status = normalizeStatus(c.status);
             total += amount;
-            if (c.status === 'passed') {
+            if (status === 'passed') {
                 passedCount++;
+            } else if (status === 'returned') {
+                returned += amount;
+                returnedCount++;
             } else {
                 pending += amount;
                 pendingCount++;
@@ -1554,6 +1737,9 @@
             pendingText: formatNumber(pending),
             pendingCount: pendingCount,
             passedCount: passedCount,
+            returned: returned,
+            returnedText: formatNumber(returned),
+            returnedCount: returnedCount,
             today: today
         };
     }
@@ -1690,7 +1876,9 @@
         /* ردیف‌های داده */
         rows.forEach(function (item, index) {
             var row = ws.getRow(5 + index);
-            var passed = item.status === 'passed';
+            var status = normalizeStatus(item.status);
+            var passed = status === 'passed';
+            var returned = status === 'returned';
             var zebra = index % 2 === 0 ? 'FFFFFFFF' : 'FFF8FAFC';
 
             var values = [
@@ -1700,7 +1888,7 @@
                 String(item.check_number || '—'),
                 String(item.reason || '—'),
                 String(item.description || '—'),
-                passed ? 'پاس شده' : 'در انتظار'
+                statusLabel(status)
             ];
 
             values.forEach(function (value, ci) {
@@ -1709,7 +1897,7 @@
                 cell.font = {
                     name: 'Vazir',
                     size: baseSize,
-                    color: { argb: passed ? 'FF166534' : 'FF334155' }
+                    color: { argb: passed ? 'FF166534' : returned ? 'FF991B1B' : 'FF334155' }
                 };
                 cell.alignment = {
                     horizontal: (ci === 0 || ci === 2 || ci === 6) ? 'center' : 'right',
@@ -1728,7 +1916,7 @@
                 name: 'Vazir',
                 size: baseSize,
                 bold: true,
-                color: { argb: passed ? 'FF15803D' : 'FFC2410C' }
+                color: { argb: passed ? 'FF15803D' : returned ? 'FFB91C1C' : 'FFC2410C' }
             };
         });
 
@@ -1758,7 +1946,18 @@
         pendingCell.alignment = { horizontal: 'center', vertical: 'middle', readingOrder: 'rtl' };
 
         var passedCell = ws.getCell('F' + totalRowIndex);
-        passedCell.value = 'پاس‌شده: ' + meta.passedCount;
+        passedCell.value = {
+            richText: [
+                {
+                    text: 'پاس‌شده: ' + meta.passedCount,
+                    font: { name: 'Vazir', size: isA5 ? 8.5 : 9.5, bold: true, color: { argb: 'FF15803D' } }
+                },
+                {
+                    text: '   •   برگشت‌شده: ' + meta.returnedCount,
+                    font: { name: 'Vazir', size: isA5 ? 8.5 : 9.5, bold: true, color: { argb: 'FFB91C1C' } }
+                }
+            ]
+        };
         passedCell.font = { name: 'Vazir', size: isA5 ? 8.5 : 9.5, bold: true, color: { argb: 'FF15803D' } };
         passedCell.alignment = { horizontal: 'center', vertical: 'middle', readingOrder: 'rtl' };
 
@@ -1873,6 +2072,9 @@
         out.push('<Style ss:ID="passed"><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:ReadingOrder="RightToLeft"/>' +
             '<Font ss:FontName="Vazir" ss:Size="' + size + '" ss:Bold="1" ss:Color="#15803D"/>' + grid + '</Style>');
         out.push('<Style ss:ID="passedAlt" ss:Parent="passed"><Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/></Style>');
+        out.push('<Style ss:ID="returned"><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:ReadingOrder="RightToLeft"/>' +
+            '<Font ss:FontName="Vazir" ss:Size="' + size + '" ss:Bold="1" ss:Color="#B91C1C"/>' + grid + '</Style>');
+        out.push('<Style ss:ID="returnedAlt" ss:Parent="returned"><Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/></Style>');
         out.push('<Style ss:ID="total">' +
             '<Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:ReadingOrder="RightToLeft"/>' +
             '<Font ss:FontName="Vazir" ss:Size="' + (isA5 ? 9.5 : 11) + '" ss:Bold="1" ss:Color="#1E3A8A"/>' +
@@ -1909,8 +2111,9 @@
         out.push('</Row>');
 
         rows.forEach(function (item, index) {
-            var passed = item.status === 'passed';
+            var status = normalizeStatus(item.status);
             var alt = index % 2 === 1;
+            var statusStyle = status === 'passed' ? 'passed' : status === 'returned' ? 'returned' : 'pending';
             out.push('<Row>');
             out.push('<Cell ss:StyleID="' + (alt ? 'centerAlt' : 'center') + '"><Data ss:Type="Number">' + (index + 1) + '</Data></Cell>');
             out.push('<Cell ss:StyleID="' + (alt ? 'cellAlt' : 'cell') + '"><Data ss:Type="String">' + xmlEsc(item.due_date_jalali || '—') + '</Data></Cell>');
@@ -1918,7 +2121,7 @@
             out.push('<Cell ss:StyleID="' + (alt ? 'centerAlt' : 'center') + '"><Data ss:Type="String">' + xmlEsc(item.check_number || '—') + '</Data></Cell>');
             out.push('<Cell ss:StyleID="' + (alt ? 'cellAlt' : 'cell') + '"><Data ss:Type="String">' + xmlEsc(item.reason || '—') + '</Data></Cell>');
             out.push('<Cell ss:StyleID="' + (alt ? 'cellAlt' : 'cell') + '"><Data ss:Type="String">' + xmlEsc(item.description || '—') + '</Data></Cell>');
-            out.push('<Cell ss:StyleID="' + (passed ? (alt ? 'passedAlt' : 'passed') : (alt ? 'pendingAlt' : 'pending')) + '"><Data ss:Type="String">' + (passed ? 'پاس شده' : 'در انتظار') + '</Data></Cell>');
+            out.push('<Cell ss:StyleID="' + statusStyle + (alt ? 'Alt' : '') + '"><Data ss:Type="String">' + xmlEsc(statusLabel(status)) + '</Data></Cell>');
             out.push('</Row>');
         });
 
@@ -1928,7 +2131,7 @@
         out.push('<Cell ss:MergeAcross="1" ss:StyleID="total"><Data ss:Type="String">' +
             xmlEsc('در انتظار: ' + meta.pendingCount) + '</Data></Cell>');
         out.push('<Cell ss:MergeAcross="1" ss:StyleID="total"><Data ss:Type="String">' +
-            xmlEsc('پاس‌شده: ' + meta.passedCount) + '</Data></Cell>');
+            xmlEsc('پاس‌شده: ' + meta.passedCount + '   •   برگشت‌شده: ' + meta.returnedCount) + '</Data></Cell>');
         out.push('</Row>');
 
         out.push('</Table>');
@@ -1981,6 +2184,24 @@
         var digits = String(n == null ? '' : n).replace(/[^\d]/g, '');
         if (!digits) return '0';
         return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function statusLabel(status) {
+        if (status === 'passed') return 'پاس شده';
+        if (status === 'returned') return 'برگشت شده';
+        return 'در انتظار';
+    }
+
+    function normalizeStatus(value) {
+        var s = String(value == null ? '' : value).trim().toLowerCase();
+        if (s === 'passed' || s === 'پاس شده' || s === 'پاس‌شده') return 'passed';
+        if (s === 'returned' || s === 'برگشت شده' || s === 'برگشت‌شده' || s === 'برگشتی') return 'returned';
+        return 'pending';
+    }
+
+    function setStatusRadio(status) {
+        var el = document.querySelector('input[name="inputStatus"][value="' + normalizeStatus(status) + '"]');
+        if (el) el.checked = true;
     }
 
     function esc(v) {
