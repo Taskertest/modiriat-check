@@ -2545,7 +2545,7 @@
     }
 
     function openDatePicker() {
-        if (!jpToday) jpToday = todayJalali();
+        jpToday = todayJalali();
         jpSelected = parseJalaliDate($('inputDate').value);
         var base = jpSelected || jpToday;
         jpYear = Math.max(1000, Math.min(2999, base.y));
