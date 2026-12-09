@@ -4,13 +4,14 @@
    استراتژی: شبکه اول، کش به‌عنوان پشتیبان.
    ===================================================================== */
 
-const CACHE_NAME = 'modiriat-check-v2';
+const CACHE_NAME = 'modiriat-check-v3';
 
 const APP_SHELL = [
   './',
   './index.html',
   './config.js',
   './manifest.json',
+  './assets/vendor/supabase-js.js',
   './assets/favicon.svg',
   './assets/favicon-32.png',
   './assets/apple-touch-icon.png',
