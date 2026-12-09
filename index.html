@@ -150,44 +150,6 @@
         .muted { color: #6b7280; font-size: 0.875rem; line-height: 1.9; margin: 6px 0 18px; }
         .error-text { color: #dc2626; font-size: 0.875rem; min-height: 1.3em; margin: 10px 0 0; }
 
-        .setup-card { width: 100%; max-width: 720px; }
-        .setup-card h2 { margin: 0 0 4px; font-size: 1.2rem; color: #1f2937; }
-        .steps { margin: 10px 0 0; padding-right: 22px; line-height: 2.1; font-size: 0.88rem; color: #374151; }
-        .steps li { margin-bottom: 6px; }
-        .steps code {
-            background: #f1f5f9;
-            padding: 2px 6px;
-            border-radius: 4px;
-            direction: ltr;
-            display: inline-block;
-            font-family: Consolas, monospace;
-            font-size: 0.82rem;
-        }
-        .code-block {
-            background: #0f172a;
-            color: #e2e8f0;
-            padding: 14px;
-            border-radius: 10px;
-            direction: ltr;
-            text-align: left;
-            font-family: Consolas, monospace;
-            font-size: 0.78rem;
-            overflow: auto;
-            line-height: 1.7;
-            margin-top: 8px;
-        }
-        .notice {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            color: #1e40af;
-            padding: 12px 14px;
-            border-radius: 10px;
-            font-size: 0.85rem;
-            line-height: 1.9;
-            margin-top: 16px;
-        }
-        .notice.warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
-
         /* ---------- Stats ---------- */
         .stats-grid {
             display: grid;
@@ -880,35 +842,14 @@
 <div class="container">
     <div id="notification"></div>
 
-    <!-- ================= SETUP SCREEN ================= -->
+    <!-- ================= CONNECTION ERROR ================= -->
     <div id="setupScreen" hidden>
         <div class="center-wrap">
-            <div class="card setup-card">
-                <h2>اتصال به دیتابیس هنوز تنظیم نشده</h2>
-                <p class="muted">
-                    این نسخه داده‌ها را در Supabase ذخیره می‌کند تا از هر دستگاه و هر جایی در دسترس باشد.
-                    برای فعال‌سازی، این مراحل را یک‌بار انجام بده:
-                </p>
-
-                <ol class="steps">
-                    <li>در <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com</a> یک پروژه بساز.</li>
-                    <li>در بخش <b>SQL Editor</b> محتوای فایل‌های <code>sql/01_schema.sql</code> و <code>sql/02_rls_policies.sql</code> را اجرا کن.</li>
-                    <li>در <b>Authentication → Users</b> کاربر خودت را با ایمیل و رمز بساز.</li>
-                    <li>از <b>Project Settings → API</b> مقدار <code>Project URL</code> و <code>anon public key</code> را بردار.</li>
-                    <li>این دو مقدار را داخل فایل <code>config.js</code> بگذار:</li>
-                </ol>
-
-                <div class="code-block">window.APP_CONFIG = {
-  SUPABASE_URL: "https://xxxxx.supabase.co",
-  SUPABASE_ANON_KEY: "eyJhbGciOi...",
-  LOGIN_EMAIL: "you@example.com"
-};</div>
-
-                <div class="notice warn">
-                    راهنمای کامل قدم‌به‌قدم در فایل <b>README.md</b> کنار همین صفحه نوشته شده است.
-                </div>
-
+            <div class="card auth-card" style="text-align:center;">
+                <h2>اتصال برقرار نشد</h2>
+                <p class="muted">یک لحظه صبر کن و دوباره تلاش کن.</p>
                 <p id="setupErr" class="error-text"></p>
+                <button type="button" id="retryBtn" class="btn-submit">تلاش دوباره</button>
             </div>
         </div>
     </div>
@@ -1191,7 +1132,7 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/vendor/supabase-js.js"></script>
 <script src="config.js"></script>
 <script>
 (function () {
@@ -1236,7 +1177,7 @@
 
         if (!window.supabase || typeof window.supabase.createClient !== 'function') {
             showScreen('setup');
-            setSetupError('کتابخانه‌ی Supabase بارگذاری نشد. اتصال اینترنت را بررسی کن و صفحه را دوباره باز کن.');
+            setSetupError('بخش اتصال بارگذاری نشد.');
             return;
         }
 
@@ -1250,7 +1191,7 @@
             });
         } catch (err) {
             showScreen('setup');
-            setSetupError('اتصال به Supabase ناموفق بود: ' + (err && err.message ? err.message : err));
+            setSetupError('اتصال به سرور برقرار نشد.');
             return;
         }
 
@@ -1277,6 +1218,7 @@
     }
 
     function wireUi() {
+        $('retryBtn').addEventListener('click', function () { location.reload(); });
         $('loginForm').addEventListener('submit', onLogin);
         $('checkForm').addEventListener('submit', onFormSubmit);
         $('cancelBtn').addEventListener('click', resetForm);
